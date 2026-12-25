@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>K-Culture Pop · Korea Helper (Live Rates) — FX / KRW + K-Food Finder</title>
+<style>
+  :root {
+    --bg: #f3f6f7;
+    --card: #ffffff;
+    --ink: #10202b;
+    --sub: #5c707d;
+    --line: #d8e2e6;
+    --accent: #0f766e;
+    --accent-soft: #e6f5f3;
+    --warn-bg: #fff8e8;
+    --warn-line: #f0d08a;
+    --warn-ink: #6e4f0e;
+    --coral: #e25c35;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 16px 14px 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  header.app-head { padding: 4px 2px 12px; }
+  .edition {
+    display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.3px;
+    color: var(--accent); background: var(--accent-soft); border: 1px solid #b8e0da;
+    border-radius: 999px; padding: 4px 10px; margin-bottom: 8px;
+  }
+  header.app-head h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.4px; font-weight: 800; }
+  header.app-head p { margin: 0; font-size: 13.5px; color: var(--sub); line-height: 1.45; }
+
+  /* Top-level tool tabs */
+  .main-tabs {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; gap: 6px; padding: 8px 0 10px; margin: 0 -2px 10px;
+    background: var(--bg);
+  }
+  .mtab {
+    flex: 1 1 0; min-width: 0; padding: 11px 4px; border-radius: 14px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+    white-space: nowrap; transition: all 0.12s ease;
+  }
+  .mtab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 20px; padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(16, 32, 43, 0.04);
+  }
+
+  /* ---------- FX / KRW (inherited from KRW Instant Calculator v2) ---------- */
+  .tabs {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    margin-bottom: 12px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto; padding: 9px 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    transition: all 0.12s ease; font-family: inherit;
+  }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .dir-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .dir-btn {
+    padding: 10px 8px; border-radius: 12px; border: 1.5px solid var(--line);
+    background: #fff; color: var(--ink); font-size: 13.5px; font-weight: 700;
+    cursor: pointer; text-align: center; font-family: inherit;
+  }
+  .dir-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  .input-wrap {
+    position: relative; display: flex; align-items: center;
+    border: 2px solid var(--accent); border-radius: 16px;
+    padding: 10px 14px; background: #fff; margin-bottom: 10px;
+  }
+  .sym { font-size: 24px; font-weight: 800; color: var(--accent); margin-right: 10px; min-width: 28px; text-align: center; }
+  .amt {
+    flex: 1; border: 0; outline: 0; font-size: 28px; font-weight: 800;
+    color: var(--ink); background: transparent; width: 100%; min-width: 0;
+  }
+  .clear {
+    width: 30px; height: 30px; border-radius: 999px; border: 0;
+    background: #e9eff1; color: var(--sub); font-size: 18px; font-weight: 700;
+    cursor: pointer; flex: 0 0 auto;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .chip {
+    padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: #fff; color: var(--ink); font-size: 12.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .chip.vat.on { background: #fff0ec; border-color: var(--coral); color: var(--coral); }
+  .mini-label { font-size: 11.5px; font-weight: 800; color: var(--sub); margin: 0 0 6px 2px; letter-spacing: 0.2px; }
+  .hint { font-size: 11.5px; color: var(--sub); line-height: 1.45; margin: -6px 2px 12px; }
+
+  .result {
+    background: var(--accent-soft); border-radius: 16px;
+    padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+  }
+  .result-label { font-size: 13px; font-weight: 700; color: var(--sub); }
+  .result-sub { font-size: 11.5px; color: var(--sub); margin-top: 2px; line-height: 1.35; }
+  .result-val { font-size: 32px; font-weight: 900; color: var(--accent); letter-spacing: -0.6px; text-align: right; }
+
+  .qt-title { font-size: 13.5px; font-weight: 800; margin: 0 0 10px; color: var(--ink); }
+  .qt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .qt-row {
+    background: #f5f8f9; border: 1px solid #e6edf0; border-radius: 12px;
+    padding: 9px 11px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px;
+  }
+  .qt-row span { color: var(--sub); font-weight: 600; }
+  .qt-row b { color: var(--ink); font-weight: 800; }
+
+  .rate-row {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; font-size: 13px;
+  }
+  .rate-input {
+    width: 96px; padding: 6px 8px; border-radius: 10px;
+    border: 1.5px solid var(--line); font: inherit; font-weight: 800;
+    color: var(--ink); text-align: right; background: #fff;
+  }
+  .rate-note { margin-top: 8px; font-size: 12px; color: var(--sub); line-height: 1.4; }
+  .live-status {
+    margin-top: 8px; padding: 7px 10px; border-radius: 10px;
+    font-size: 12px; font-weight: 800; line-height: 1.4;
+    background: #eef2f4; color: var(--sub); border: 1px solid var(--line);
+  }
+  .live-status.live { background: var(--accent-soft); color: var(--accent); border-color: #b8e0da; }
+  .live-status.snapshot { background: #eef2f4; color: var(--sub); border-color: var(--line); }
+  .live-status.loading { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-line); }
+
+  .warn {
+    background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink);
+    border-radius: 16px; padding: 12px 14px; font-size: 12.5px; line-height: 1.5;
+    margin-bottom: 12px;
+  }
+  .warn strong { display: block; margin-bottom: 4px; font-size: 13px; }
+
+  .store-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .store-link {
+    display: block; text-align: center; padding: 11px 10px; border-radius: 12px;
+    background: var(--ink); color: #fff; text-decoration: none; font-size: 13px; font-weight: 700;
+  }
+  .store-link.sec { background: var(--accent); }
+
+  /* Collapsible cards (Home-screen guide, Noodle rescue, Magic seasoning) */
+  details.fold { padding: 0; overflow: hidden; }
+  details.fold > summary {
+    list-style: none; cursor: pointer; padding: 14px 16px;
+    font-size: 13.5px; font-weight: 800; color: var(--ink);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::after { content: "＋"; font-size: 16px; font-weight: 800; color: var(--accent); flex: 0 0 auto; }
+  details.fold[open] > summary::after { content: "－"; }
+  details.fold[open] > summary { border-bottom: 1px solid var(--line); }
+  .fold-body { padding: 12px 16px 16px; }
+
+  /* ---------- Banners / search ---------- */
+  .banner { border-radius: 16px; padding: 11px 14px; font-size: 12.5px; line-height: 1.5; margin-bottom: 12px; }
+  .banner.info { background: var(--accent-soft); border: 1px solid #b8e0da; color: #0b4f4a; }
+  .verified-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #e8f6ee; color: #166534; border: 1px solid #b7e2c6;
+    border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 800;
+  }
+  .search-wrap { position: relative; margin-bottom: 10px; }
+  .search-wrap .search-ico { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 15px; pointer-events: none; }
+  .search-input {
+    width: 100%; padding: 13px 14px 13px 40px; border-radius: 14px;
+    border: 1.5px solid var(--line); background: #fff; color: var(--ink);
+    font-size: 15px; font-family: inherit; outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12); }
+  .count-line { font-size: 12px; color: var(--sub); font-weight: 700; margin: 0 2px 10px; }
+  .empty { text-align: center; padding: 26px 12px; color: var(--sub); font-size: 13.5px; line-height: 1.5; background: #fff; border: 1px dashed var(--line); border-radius: 18px; }
+
+  /* ---------- K-Food Finder cards ---------- */
+  .spot {
+    background: #fff; border: 1px solid var(--line); border-radius: 20px;
+    padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(16, 32, 43, 0.04);
+  }
+  .spot-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .spot-name { font-size: 17px; font-weight: 800; line-height: 1.25; }
+  .spot-ko { font-size: 13px; color: var(--sub); font-weight: 700; margin-top: 2px; }
+  .badge-since {
+    flex: 0 0 auto; background: #fff4e5; border: 1px solid #f0c88a; color: #8a4b0f;
+    border-radius: 10px; padding: 5px 8px; font-size: 11.5px; font-weight: 800;
+    white-space: nowrap; text-align: center; line-height: 1.3;
+  }
+  .badge-since.bonus { background: #eef4ff; border-color: #c9dafc; color: #1f4fa3; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .tag { font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; background: #f1f5f7; border: 1px solid #e1e9ec; color: #3c515d; }
+  .tag.city-seoul { background: #eef4ff; border-color: #c9dafc; color: #1f4fa3; }
+  .tag.city-busan { background: #eafaf4; border-color: #b5e6d3; color: #0f6b4a; }
+  .tag.cat { background: var(--accent-soft); border-color: #b8e0da; color: var(--accent); }
+  .tag.spice-1 { background: #fff6e8; border-color: #f2d3a0; color: #8a5a12; }
+  .tag.spice-2 { background: #fff0ea; border-color: #f3bda9; color: #a33f1b; }
+  .tag.spice-3 { background: #ffeae4; border-color: #ef9f88; color: #9b2c0f; }
+  .tag.pork-ok { background: #fdf1f5; border-color: #f2c4d6; color: #9c2a56; }
+  .tag.nopork { background: #f3f6f7; border-color: #e1e9ec; color: #3c515d; }
+  .menu-line { font-size: 13.5px; margin-top: 10px; color: var(--ink); line-height: 1.45; }
+  .menu-line b { font-weight: 800; }
+  .loc-line { font-size: 12px; color: var(--sub); margin-top: 4px; line-height: 1.45; }
+  .kv { margin-top: 10px; font-size: 12.5px; line-height: 1.5; background: #f7fafb; border: 1px solid #e6eef1; border-radius: 12px; padding: 9px 11px; }
+  .kv div + div { margin-top: 7px; }
+  .kv b { color: var(--ink); }
+  .order-box { margin-top: 10px; border: 1px dashed #9fd3cc; background: var(--accent-soft); border-radius: 14px; padding: 10px 12px; }
+  .order-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .order-ko { font-size: 15.5px; font-weight: 800; line-height: 1.3; }
+  .order-rom { font-size: 12px; color: var(--sub); margin-top: 2px; }
+  .order-en { font-size: 12.5px; color: #274451; margin-top: 2px; }
+  .copy-btn {
+    flex: 0 0 auto; border: 0; background: var(--accent); color: #fff; border-radius: 10px;
+    padding: 9px 11px; font-weight: 800; font-size: 12px; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .copy-btn.copied { background: #166534; }
+  .map-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .map-btn { text-decoration: none; text-align: center; padding: 10px 8px; border-radius: 12px; color: #fff; font-weight: 800; font-size: 12.5px; }
+  .map-btn.naver { background: #03c75a; }
+  .map-btn.google { background: #1a73e8; }
+
+  
+
+  footer { font-size: 11.5px; color: var(--sub); text-align: center; line-height: 1.5; padding: 4px 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app-head">
+    <div class="edition">Vol. 1–3 Bonus · Live FX + offline ready</div>
+    <h1>Korea Helper</h1>
+    <p>Currency, original local food spots — one link, works online &amp; offline. Live rates auto-update; no sign-in, no tracking.</p>
+  </header>
+
+  <nav class="main-tabs" role="tablist" aria-label="Korea Helper tools">
+    <button type="button" class="mtab active" role="tab" aria-selected="true" data-tab="fx">💱 FX / KRW</button>
+    <button type="button" class="mtab" role="tab" aria-selected="false" data-tab="food">🍜 K-Food Finder</button>
+    
+  </nav>
+
+  <!-- ================= TAB 1 : FX / KRW ================= -->
+  <section class="panel active" id="panel-fx" role="tabpanel" aria-label="FX / KRW calculator">
+    <section class="card">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Choose currency"></div>
+
+      <div class="dir-row">
+        <button type="button" class="dir-btn active" id="dirK2F"></button>
+        <button type="button" class="dir-btn" id="dirF2K"></button>
+      </div>
+
+      <div class="input-wrap">
+        <span class="sym" id="inSym">₩</span>
+        <input id="amt" class="amt" type="text" inputmode="decimal" value="100,000" aria-label="Amount">
+        <button type="button" class="clear" id="clearBtn" aria-label="Clear">×</button>
+      </div>
+
+      <div class="chips" id="presets"></div>
+
+      <div class="mini-label">VAT / TAX</div>
+      <div class="chips" style="margin-bottom:10px;">
+        <button type="button" class="chip on" id="vatOff">No VAT</button>
+        <button type="button" class="chip vat" id="vatOn">+10% VAT</button>
+      </div>
+
+      <div class="mini-label">TIP (OPTIONAL)</div>
+      <div class="chips" id="tipChips" role="group" aria-label="Tip percentage">
+        <button type="button" class="chip on" data-tip="0">No tip</button>
+        <button type="button" class="chip" data-tip="5">Tip +5%</button>
+        <button type="button" class="chip" data-tip="10">Tip +10%</button>
+        <button type="button" class="chip" data-tip="15">Tip +15%</button>
+      </div>
+      <div class="hint">Korea has no obligatory tipping at restaurants or in taxis — add a tip only for tour guides, hotel porters, etc.</div>
+
+      <div class="result">
+        <div>
+          <div class="result-label" id="resLabel">Estimated total</div>
+          <div class="result-sub" id="resSub"></div>
+        </div>
+        <div class="result-val" id="resVal">$74.82</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="qt-title" id="qtTitle">Quick reference</h2>
+      <div class="qt-grid" id="qtGrid"></div>
+    </section>
+
+    <section class="card">
+      <div class="rate-row">
+        <span><b id="rateUnitLabel">1 USD</b> = <input id="rateInput" class="rate-input" type="number" step="0.01" min="0.01" max="100000" aria-label="Exchange rate in KRW"> <b>KRW</b></span>
+        <button type="button" class="chip" id="refreshBtn">↻ Refresh rates</button>
+        <button type="button" class="chip" id="syncBtn">↺ Reset to snapshot</button>
+      </div>
+      <div class="live-status snapshot" id="liveStatus" role="status" aria-live="polite">⚪ Offline snapshot (Dec 24, 2026)</div>
+      <div class="rate-note" id="rateNote">⚪ Offline snapshot: Woori Bank 24 Dec 2026 12:23 KST · edit your currency's rate above anytime</div>
+    </section>
+
+    <div class="warn">
+      <strong>Always pay in KRW (never your home currency!)</strong>
+      When a card terminal asks “KRW or USD/JPY/EUR?”, always choose <b>KRW</b>. Choosing your home currency triggers Dynamic Currency Conversion (DCC), often adding 3–8% extra fees.
+      <br><br>
+      <b>Surgical VAT refund note:</b> Korea’s tourist cosmetic-surgery 10% VAT refund ended for services supplied after <b>31 Dec 2025</b> (no 2027 extension passed). Retail shopping tax refunds (e.g. Olive Young / department stores) are separate and still active.
+    </div>
+
+    <details class="card fold">
+      <summary>📲 Save to your Home Screen (iPhone · Android · PC / Mac)</summary>
+      <div class="fold-body" style="font-size:12.5px;line-height:1.55;color:var(--ink);">
+        <b>iPhone / iPad:</b> open this file in <b>Safari</b> → tap <b>Share</b> (□↑) → <b>Add to Home Screen</b> → Add. In-app browsers (KakaoTalk, Instagram) only preview the file — use Safari or a free HTML viewer app to keep the online-free tools working.<br><br>
+        <b>Android:</b> open in <b>Chrome</b> → <b>⋮</b> menu → <b>Add to Home screen</b> (or <b>Install app</b>).<br><br>
+        <b>Windows / Mac:</b> open the link in your browser and bookmark it (<b>Ctrl+D</b> / <b>⌘+D</b>).<br><br>
+        <b>Online:</b> exchange rates refresh automatically when the page opens, or tap <b>↻ Refresh rates</b> anytime. The latest rates are saved on your device.<br><br>
+        <b>Offline:</b> everything in this file still works with no connection — the app quietly falls back to your saved rates, then to the built-in Dec 24, 2026 snapshot. You can also edit your currency's KRW rate yourself anytime, then tap ↺ Reset to snapshot to go back.
+      </div>
+    </details>
+
+    <section class="card">
+      <div style="font-size:13.5px;font-weight:800;margin-bottom:3px;">More from K-Culture Pop ($5 Guides)</div>
+      <div style="font-size:12.5px;color:var(--sub);">Vol. 1 K-POP Audition · Vol. 2 K-Beauty Seoul · Vol. 3 Plastic Surgery Defense</div>
+      <div class="store-row">
+        <a class="store-link" href="https://yuandbloom.gumroad.com" target="_blank" rel="noopener">Gumroad Store</a>
+        <a class="store-link sec" href="https://payhip.com/KCulturePop" target="_blank" rel="noopener">Payhip Store</a>
+      </div>
+    </section>
+  </section>
+
+  <!-- ================= TAB 2 : K-FOOD FINDER ================= -->
+  <section class="panel" id="panel-food" role="tabpanel" aria-label="K-Food Finder">
+    <div class="banner info">
+      <span class="verified-badge">📅 Data verified: Dec 2026</span>
+      <div style="margin-top:8px;">Hours &amp; prices change — <b>tap Map to check today's opening hours before you go.</b><br>
+      14 original single-dish shops (30–70+ yrs) + 1 bonus, Seoul &amp; Busan. English + 한국어, with a one-tap Korean order card and original-vs-copycat check tips.</div>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-ico" aria-hidden="true">🔎</span>
+      <input id="foodSearch" class="search-input" type="search" inputmode="search" autocomplete="off" placeholder="Search: kimbap · 김밥 · samgyetang · chicken · seoul…" aria-label="Search food spots">
+    </div>
+
+    <div class="chips" id="foodChips" role="group" aria-label="Filter by menu or city"></div>
+    <div class="count-line" id="foodCount" aria-live="polite"></div>
+    <div id="foodList"></div>
+  </section>
+
+  
+
+  <footer>
+    Works online &amp; offline — no app account, no tracking. Live FX via the free open.er-api.com feed; offline falls back to saved rates / snapshot.<br>
+    K-Culture Pop · Korea Helper · Data verified Dec 2026 · Hours &amp; prices may change — check the map before you go.
+  </footer>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  /* ---------- Shared helpers (used by the Finder tab too) ---------- */
+  function legacyCopy(t) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = t;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-999px"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+  window.KCP = {
+    esc: function(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function(m) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m];
+      });
+    },
+    copy: function(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).then(function() { return true; }).catch(function() { return legacyCopy(text); });
+      }
+      return Promise.resolve(legacyCopy(text));
+    }
+  };
+
+  /* One-tap copy for anything with data-copy="..." */
+  document.addEventListener("click", function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("[data-copy]") : null;
+    if (!btn) return;
+    var text = btn.getAttribute("data-copy") || "";
+    if (!text) return;
+    var original = btn.getAttribute("data-label") || btn.textContent;
+    btn.setAttribute("data-label", original);
+    window.KCP.copy(text).then(function(ok) {
+      btn.classList.add("copied");
+      btn.textContent = ok ? "✓ Copied!" : "Copy failed";
+      clearTimeout(btn._copyT);
+      btn._copyT = setTimeout(function() {
+        btn.classList.remove("copied");
+        btn.textContent = original;
+      }, 1600);
+    });
+  });
+
+  /* ---------- Top-level tool tabs ---------- */
+  var mtabs = Array.prototype.slice.call(document.querySelectorAll(".mtab"));
+  function showTab(key) {
+    mtabs.forEach(function(t) {
+      var on = t.getAttribute("data-tab") === key;
+      t.classList.toggle("active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".panel"), function(p) {
+      p.classList.toggle("active", p.id === "panel-" + key);
+    });
+  }
+  mtabs.forEach(function(t) {
+    t.addEventListener("click", function() {
+      showTab(t.getAttribute("data-tab"));
+      window.scrollTo(0, 0);
+    });
+  });
+
+  /* =========================================================
+     TAB 1 — FX / KRW calculator (live-rate web edition)
+     Inherits the v2 layout, 8 currencies, 2-way input,
+     quick table, VAT & rate editing.
+     Live rates: open.er-api.com/v6/latest/KRW (free, no key).
+     Offline / API failure: saved localStorage cache -> built-in
+     Dec 24, 2026 snapshot. Always silent (no error popups).
+     ========================================================= */
+  var SNAPSHOT_LABEL = "Woori Bank 24 Dec 2026 12:23 KST";
+  var SNAPSHOT_SHORT = "Dec 24, 2026";
+  var LIVE_API_URL = "https://open.er-api.com/v6/latest/KRW";
+  var LIVE_CACHE_KEY = "kcp_fx_live_v1";
+  // Initial snapshot: Woori Bank 24 Dec 2026 12:23 KST (KRW per `unit`)
+  var CURS = [
+    { code: "USD", label: "USD $", sym: "$", unit: 1, krwPerUnit: 1336.50, dec: 2, fPresets: [10, 50, 100, 300, 1000] },
+    { code: "JPY", label: "JPY ¥", sym: "¥", unit: 100, krwPerUnit: 826.12, dec: 0, fPresets: [1000, 5000, 10000, 50000, 100000] },
+    { code: "EUR", label: "EUR €", sym: "€", unit: 1, krwPerUnit: 1428.59, dec: 2, fPresets: [10, 50, 100, 300, 1000] },
+    { code: "CNY", label: "CNY ¥", sym: "¥", unit: 1, krwPerUnit: 199.75, dec: 2, fPresets: [50, 200, 500, 2000, 5000] },
+    { code: "GBP", label: "GBP £", sym: "£", unit: 1, krwPerUnit: 1707.24, dec: 2, fPresets: [10, 50, 100, 300, 1000] },
+    { code: "SGD", label: "SGD S$", sym: "S$", unit: 1, krwPerUnit: 1028.40, dec: 2, fPresets: [10, 50, 100, 500, 1000] },
+    { code: "THB", label: "THB ฿", sym: "฿", unit: 1, krwPerUnit: 39.24, dec: 0, fPresets: [500, 1000, 3000, 10000, 30000] },
+    { code: "VND", label: "VND ₫", sym: "₫", unit: 100, krwPerUnit: 5.12, dec: 0, fPresets: [100000, 500000, 1000000, 5000000] }
+  ];
+  var KRW_PRESETS = [10000, 50000, 100000, 500000, 1400000, 3000000];
+  var KRW_TABLE   = [10000, 50000, 100000, 500000, 1400000, 3000000];
+  var SNAPSHOT = {};
+  CURS.forEach(function(c) { SNAPSHOT[c.code] = c.krwPerUnit; });
+
+  var tabsEl = document.getElementById("tabs");
+  var dirK2F = document.getElementById("dirK2F");
+  var dirF2K = document.getElementById("dirF2K");
+  var inSym = document.getElementById("inSym");
+  var amtEl = document.getElementById("amt");
+  var clearBtn = document.getElementById("clearBtn");
+  var presetsEl = document.getElementById("presets");
+  var vatOff = document.getElementById("vatOff");
+  var vatOn = document.getElementById("vatOn");
+  var tipChips = document.getElementById("tipChips");
+  var resLabel = document.getElementById("resLabel");
+  var resSub = document.getElementById("resSub");
+  var resVal = document.getElementById("resVal");
+  var qtTitle = document.getElementById("qtTitle");
+  var qtGrid = document.getElementById("qtGrid");
+  var rateUnitLabel = document.getElementById("rateUnitLabel");
+  var rateInput = document.getElementById("rateInput");
+  var rateNote = document.getElementById("rateNote");
+  var syncBtn = document.getElementById("syncBtn");
+  var refreshBtn = document.getElementById("refreshBtn");
+  var liveStatus = document.getElementById("liveStatus");
+
+  var selCode = "USD";
+  var mode = "K2F"; // K2F = KRW -> Foreign, F2K = Foreign -> KRW
+  var addVat = false;
+  var tipPct = 0;
+  var refreshing = false;
+  var liveState = "snapshot"; // "live" | "snapshot"
+  var liveUpdatedUnix = 0;
+
+  function getCur() { return CURS.find(function(c) { return c.code === selCode; }) || CURS[0]; }
+  function saveState() {
+    try { localStorage.setItem("kcp_fx_v2", JSON.stringify({ selCode: selCode })); } catch (e) {}
+  }
+  function saveLiveCache(krwMap, unix) {
+    try { localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ krwMap: krwMap, updatedUnix: unix })); } catch (e) {}
+  }
+  function readLiveCache() {
+    try {
+      var c = JSON.parse(localStorage.getItem(LIVE_CACHE_KEY) || "null");
+      if (!c || !c.krwMap || !(c.updatedUnix > 0)) return null;
+      var ok = true;
+      CURS.forEach(function(cur) {
+        var v = Number(c.krwMap[cur.code]);
+        if (!(v > 0) || !isFinite(v)) ok = false;
+      });
+      return ok ? c : null;
+    } catch (e) { return null; }
+  }
+  function applyRates(krwMap) {
+    CURS.forEach(function(c) { if (krwMap[c.code] > 0) c.krwPerUnit = krwMap[c.code]; });
+  }
+  function fmtKst(unix) {
+    var d = new Date((unix + 9 * 3600) * 1000);
+    var mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()];
+    function p(n) { return n < 10 ? "0" + n : "" + n; }
+    return mon + " " + d.getUTCDate() + ", " + d.getUTCFullYear() + " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + " KST";
+  }
+  function setLiveStatus(unix, cached) {
+    liveState = "live";
+    liveUpdatedUnix = unix;
+    liveStatus.className = "live-status live";
+    liveStatus.textContent = "🟢 Live rate (updated " + fmtKst(unix) + (cached ? " · saved" : "") + ")";
+  }
+  function setSnapshotStatus() {
+    liveState = "snapshot";
+    liveUpdatedUnix = 0;
+    liveStatus.className = "live-status snapshot";
+    liveStatus.textContent = "⚪ Offline snapshot (" + SNAPSHOT_SHORT + ")";
+  }
+  function applyFallback() {
+    var cache = readLiveCache();
+    if (cache) {
+      applyRates(cache.krwMap);
+      setLiveStatus(cache.updatedUnix, true);
+      rateNote.textContent = "🟢 Saved live rates on this device · edit your currency's rate above anytime";
+    } else {
+      applyRates(SNAPSHOT);
+      setSnapshotStatus();
+      rateNote.textContent = "⚪ Offline snapshot: " + SNAPSHOT_LABEL + " · edit your currency's rate above anytime";
+    }
+    renderAll(true);
+  }
+  function refreshRates(isAuto) {
+    if (refreshing) return;
+    if (typeof fetch !== "function") {
+      if (!isAuto) applyFallback();
+      return;
+    }
+    refreshing = true;
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = "↻ Refreshing…";
+    var finish = function() {
+      refreshing = false;
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = "↻ Refresh rates";
+    };
+    var fail = function() {
+      finish();
+      if (!isAuto || liveState !== "live") applyFallback();
+    };
+    if (!isAuto) {
+      liveStatus.className = "live-status loading";
+      liveStatus.textContent = "⏳ Updating rates…";
+    }
+    try {
+      fetch(LIVE_API_URL, { cache: "no-store" })
+        .then(function(resp) {
+          if (!resp || resp.ok === false) throw new Error("http");
+          return resp.json();
+        })
+        .then(function(data) {
+          if (!data || data.result !== "success" || !data.rates) throw new Error("api");
+          var map = {};
+          var good = true;
+          CURS.forEach(function(c) {
+            var r = Number(data.rates[c.code]);
+            var v = r > 0 ? c.unit / r : 0;
+            if (!(v > 0) || !isFinite(v)) good = false;
+            else map[c.code] = Math.round(v * 10000) / 10000;
+          });
+          if (!good) throw new Error("rates");
+          applyRates(map);
+          var unix = Number(data.time_last_update_unix) || Math.floor(Date.now() / 1000);
+          saveLiveCache(map, unix);
+          setLiveStatus(unix, false);
+          rateNote.textContent = "🟢 Live rates: open.er-api.com · edit your currency's rate above anytime";
+          finish();
+          renderAll(true);
+        })
+        .catch(function() { fail(); });
+    } catch (e) { fail(); }
+  }
+
+  // Restore: selected currency, then saved live cache, else built-in snapshot.
+  try {
+    var saved = JSON.parse(localStorage.getItem("kcp_fx_v2") || "null");
+    if (saved && saved.selCode && CURS.some(function(c) { return c.code === saved.selCode; })) selCode = saved.selCode;
+  } catch (e) {}
+  var cachedRates = readLiveCache();
+  if (cachedRates) {
+    applyRates(cachedRates.krwMap);
+    setLiveStatus(cachedRates.updatedUnix, true);
+    rateNote.textContent = "🟢 Saved live rates on this device · edit your currency's rate above anytime";
+  } else {
+    setSnapshotStatus();
+    rateNote.textContent = "⚪ Offline snapshot: " + SNAPSHOT_LABEL + " · edit your currency's rate above anytime";
+  }
+
+  function fmt(num, dec) {
+    return num.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function parseNum(s) {
+    var clean = String(s || "").replace(/[^0-9.]/g, "");
+    var n = parseFloat(clean);
+    return isFinite(n) && n >= 0 ? n : 0;
+  }
+  function shortKrw(v) {
+    if (v >= 1000000) return "₩" + (v / 1000000) + "M";
+    if (v >= 1000) return "₩" + (v / 1000) + "k";
+    return "₩" + v;
+  }
+  function shortForeign(c, v) {
+    if (v >= 1000000) return c.sym + (v / 1000000) + "M";
+    if (v >= 10000) return c.sym + (v / 1000) + "k";
+    return c.sym + v.toLocaleString("en-US");
+  }
+
+  function renderTabs() {
+    tabsEl.innerHTML = "";
+    CURS.forEach(function(c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "tab" + (c.code === selCode ? " active" : "");
+      b.textContent = c.label;
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", c.code === selCode ? "true" : "false");
+      b.addEventListener("click", function() {
+        selCode = c.code;
+        saveState();
+        renderAll(true);
+      });
+      tabsEl.appendChild(b);
+    });
+  }
+
+  function renderPresets() {
+    var c = getCur();
+    presetsEl.innerHTML = "";
+    var list = mode === "K2F" ? KRW_PRESETS : c.fPresets;
+    list.forEach(function(v) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = mode === "K2F" ? shortKrw(v) : shortForeign(c, v);
+      b.addEventListener("click", function() {
+        amtEl.value = v.toLocaleString("en-US");
+        renderResult();
+      });
+      presetsEl.appendChild(b);
+    });
+  }
+
+  function renderResult() {
+    var c = getCur();
+    var raw = parseNum(amtEl.value);
+    var vatMult = addVat ? 1.1 : 1;
+    var tipMult = 1 + tipPct / 100;
+    var total = raw * vatMult * tipMult;
+    var krwPer1 = c.krwPerUnit / c.unit;
+    var extras = [];
+    if (addVat) extras.push("+10% VAT");
+    if (tipPct) extras.push("+" + tipPct + "% tip");
+
+    dirK2F.textContent = "KRW (₩) → " + c.code;
+    dirF2K.textContent = c.code + " → KRW (₩)";
+    dirK2F.classList.toggle("active", mode === "K2F");
+    dirF2K.classList.toggle("active", mode === "F2K");
+
+    vatOff.classList.toggle("on", !addVat);
+    vatOn.classList.toggle("on", addVat);
+    Array.prototype.forEach.call(tipChips.children, function(b) {
+      b.classList.toggle("on", Number(b.getAttribute("data-tip")) === tipPct);
+    });
+
+    inSym.textContent = mode === "K2F" ? "₩" : c.sym;
+
+    if (mode === "K2F") {
+      var fVal = total / krwPer1;
+      resLabel.textContent = "Approx. in " + c.code;
+      resSub.textContent = extras.length
+        ? "Includes " + extras.join(" & ") + " (₩" + Math.round(total).toLocaleString("en-US") + ")"
+        : "1 " + c.code + " ≈ ₩" + fmt(krwPer1, krwPer1 < 10 ? 3 : krwPer1 < 100 ? 2 : 0);
+      resVal.textContent = c.sym + fmt(fVal, c.dec);
+    } else {
+      var kVal = Math.round(total * krwPer1);
+      resLabel.textContent = "Approx. in KRW";
+      resSub.textContent = extras.length
+        ? "Includes " + extras.join(" & ") + " (" + c.sym + fmt(total, c.dec) + ")"
+        : c.unit + " " + c.code + " = ₩" + fmt(c.krwPerUnit, 2);
+      resVal.textContent = "₩" + kVal.toLocaleString("en-US");
+    }
+
+    // Quick reference table
+    qtTitle.textContent = mode === "K2F" ? "KRW → " + c.code + " quick table" : c.code + " → KRW quick table";
+    qtGrid.innerHTML = "";
+    var rows = mode === "K2F" ? KRW_TABLE : c.fPresets;
+    rows.forEach(function(v) {
+      var div = document.createElement("div");
+      div.className = "qt-row";
+      if (mode === "K2F") {
+        div.innerHTML = "<span>₩" + v.toLocaleString("en-US") + "</span><b>" + c.sym + fmt(v / krwPer1, c.dec) + "</b>";
+      } else {
+        div.innerHTML = "<span>" + c.sym + v.toLocaleString("en-US") + "</span><b>₩" + Math.round(v * krwPer1).toLocaleString("en-US") + "</b>";
+      }
+      qtGrid.appendChild(div);
+    });
+  }
+
+  function renderAll(updateRateBox) {
+    renderTabs();
+    renderPresets();
+    if (updateRateBox) {
+      var c = getCur();
+      rateUnitLabel.textContent = c.unit + " " + c.code;
+      rateInput.value = Math.round(c.krwPerUnit * 100) / 100;
+    }
+    renderResult();
+  }
+
+  dirK2F.addEventListener("click", function() {
+    if (mode !== "K2F") {
+      mode = "K2F";
+      amtEl.value = "100,000";
+      renderAll(false);
+    }
+  });
+  dirF2K.addEventListener("click", function() {
+    if (mode !== "F2K") {
+      mode = "F2K";
+      var c = getCur();
+      amtEl.value = (c.fPresets[1] || c.fPresets[0]).toLocaleString("en-US");
+      renderAll(false);
+    }
+  });
+  vatOff.addEventListener("click", function() { addVat = false; renderResult(); });
+  vatOn.addEventListener("click", function() { addVat = true; renderResult(); });
+  Array.prototype.forEach.call(tipChips.children, function(b) {
+    b.addEventListener("click", function() {
+      tipPct = Number(b.getAttribute("data-tip")) || 0;
+      renderResult();
+    });
+  });
+  clearBtn.addEventListener("click", function() { amtEl.value = ""; amtEl.focus(); renderResult(); });
+  amtEl.addEventListener("input", function() { renderResult(); });
+  rateInput.addEventListener("input", function() {
+    var val = parseFloat(rateInput.value);
+    if (val > 0) {
+      var c = getCur();
+      c.krwPerUnit = val;
+      rateNote.textContent = "✏️ Manual rate active (" + c.unit + " " + c.code + " = ₩" + val + ")";
+      renderResult();
+    }
+  });
+  syncBtn.addEventListener("click", function() {
+    CURS.forEach(function(c) { c.krwPerUnit = SNAPSHOT[c.code]; });
+    saveState();
+    setSnapshotStatus();
+    rateNote.textContent = "⚪ Offline snapshot reset: " + SNAPSHOT_LABEL + " · edit your currency's rate above anytime";
+    renderAll(true);
+  });
+  refreshBtn.addEventListener("click", function() { refreshRates(false); });
+
+  renderAll(true);
+  refreshRates(true);
+})();
+
+</script>
+<script>
+(function() {
+  "use strict";
+  var esc = window.KCP.esc;
+
+  var CAT_LABEL = { samgyetang: "Samgyetang", tteokbokki: "Tteokbokki", kimbap: "Kimbap", chicken: "Fried Chicken", noodles: "Noodles" };
+  var SPICE_LABEL = ["Not spicy", "Mild", "Medium", "Spicy"];
+  var SPICE_ICON = ["", "🌶️", "🌶️🌶️", "🌶️🌶️🌶️"];
+
+  /* 14 original single-dish shops + 1 bonus (Busan bibim dangmyeon). Data verified Dec 2026. */
+  var FOOD = [
+    {
+      en: "Korea Samgyetang", ko: "고려삼계탕", roman: "Goryeo Samgyetang",
+      city: "Seoul", cityKo: "서울", area: "Jung-gu · Seosomun (near City Hall)", addr: "서울 중구 서소문로 1",
+      cat: "samgyetang", since: 1960, approx: false, bonus: false,
+      menuEn: "Ginseng chicken soup — one dish only", menuKo: "삼계탕",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · ginseng · glutinous rice · jujube",
+      keywords: "samgyetang sam gye tang ginseng chicken soup 백숙 한식",
+      check: "Original since 1960 — signboard reads 「고려삼계탕」 and the menu is a single dish (samgyetang). No 'fusion' menu.",
+      lineTip: "Lunch peak 11:30–13:30. Try opening time or 14:30–17:00. Short-line backup: 토속촌삼계탕 (Jongno) or 백제삼계탕 (Myeongdong).",
+      order: "삼계탕 한 그릇 주세요", orderRoman: "Samgyetang han geureut juseyo", orderEn: "One samgyetang, please.",
+      mapQuery: "고려삼계탕 서울"
+    },
+    {
+      en: "Baekje Samgyetang", ko: "백제삼계탕", roman: "Baekje Samgyetang",
+      city: "Seoul", cityKo: "서울", area: "Jung-gu · Myeongdong", addr: "서울 중구 명동8길 8-11",
+      cat: "samgyetang", since: 1971, approx: false, bonus: false,
+      menuEn: "Ginseng chicken soup (black chicken option)", menuKo: "삼계탕 · 오골계삼계탕",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · ginseng · glutinous rice · jujube",
+      keywords: "samgyetang ginseng chicken soup 명동 myeongdong 백숙",
+      check: "Myeongdong is full of samgyetang copycats — look for 「백제삼계탕」 on Myeongdong 8-gil with the 'Since 1971' sign, not street touts with photo menus.",
+      lineTip: "Queue after 12:00. Go 10:30–11:30 or 15:00–17:00. Short-line backup: 고려삼계탕 (City Hall, 10 min walk).",
+      order: "삼계탕 하나 주세요", orderRoman: "Samgyetang hana juseyo", orderEn: "One samgyetang, please.",
+      mapQuery: "백제삼계탕 명동"
+    },
+    {
+      en: "Bae Jong-kwan Dongnae Samgyetang", ko: "배종관 동래삼계탕", roman: "Bae Jong-kwan Dongnae Samgyetang",
+      city: "Busan", cityKo: "부산", area: "Dongnae-gu · Oncheonjang", addr: "",
+      cat: "samgyetang", since: 1973, approx: false, bonus: false,
+      menuEn: "Dongnae-style ginseng chicken soup", menuKo: "삼계탕",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · ginseng · glutinous rice · jujube",
+      keywords: "samgyetang ginseng chicken soup 부산 동래 온천장",
+      check: "Busan original since 1973 — signboard reads 「배종관 동래삼계탕」. Don't confuse it with generic '동래삼계탕' shops nearby.",
+      lineTip: "Weekend lunch queue — go before 11:30 or after 14:00. A short walk from Oncheonjang Station.",
+      order: "삼계탕 한 그릇 주세요", orderRoman: "Samgyetang han geureut juseyo", orderEn: "One samgyetang, please.",
+      mapQuery: "배종관 동래삼계탕 부산"
+    },
+    {
+      en: "3-dae Samgye Jang-in", ko: "3대삼계장인", roman: "3-dae Samgye Jang-in (Three Generations)",
+      city: "Seoul", cityKo: "서울", area: "Seoul", addr: "",
+      cat: "samgyetang", since: 1973, approx: false, bonus: false,
+      menuEn: "Ginseng chicken soup", menuKo: "삼계탕",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · ginseng · glutinous rice · jujube",
+      keywords: "samgyetang ginseng chicken soup 백숙",
+      check: "Third-generation family shop since 1973 — look for the 「3대삼계장인」 sign; no set-menu upsell.",
+      lineTip: "Lunch peak 12:00–13:30 — go early or late afternoon.",
+      order: "삼계탕 하나 주세요", orderRoman: "Samgyetang hana juseyo", orderEn: "One samgyetang, please.",
+      mapQuery: "3대삼계장인 서울"
+    },
+    {
+      en: "Tosokchon Samgyetang", ko: "토속촌삼계탕", roman: "Tosokchon Samgyetang",
+      city: "Seoul", cityKo: "서울", area: "Jongno-gu · near Gyeongbokgung", addr: "서울 종로구 자하문로5길 5",
+      cat: "samgyetang", since: 1983, approx: false, bonus: false,
+      menuEn: "Ginseng chicken soup with black sesame & pumpkin seeds", menuKo: "삼계탕",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · ginseng · pumpkin seed · black sesame · glutinous rice · jujube",
+      keywords: "samgyetang ginseng chicken soup 경복궁 종로 백숙",
+      check: "Hanok building near Gyeongbokgung — signboard 「토속촌삼계탕」. Ignore touts calling 'samgyetang' from other shops along the alley.",
+      lineTip: "Famous tourist queue 11:30–15:00. Come at opening or 15:30–17:00. Short-line backup: 고려삼계탕 (City Hall).",
+      order: "삼계탕 한 그릇 주세요", orderRoman: "Samgyetang han geureut juseyo", orderEn: "One samgyetang, please.",
+      mapQuery: "토속촌삼계탕 서울"
+    },
+    {
+      en: "Mabongnim Tteokbokki", ko: "마복림 떡볶이", roman: "Mabongnim Tteokbokki",
+      city: "Seoul", cityKo: "서울", area: "Jung-gu · Sindang-dong Tteokbokki Town", addr: "",
+      cat: "tteokbokki", since: 1953, approx: false, bonus: false,
+      menuEn: "Original gochujang tteokbokki", menuKo: "원조 떡볶이",
+      spice: 2, meat: ["🐟 Fish sauce"], pork: "No pork",
+      allergens: "Wheat · soy · fish (anchovy stock) · egg (optional)",
+      keywords: "tteokbokki rice cake 떡볶이 신당동 분식",
+      check: "Sindang Tteokbokki Town is a row of look-alike stalls — the original is the one whose sign reads 「마복림」 with 'Since 1953' (the founder's name).",
+      lineTip: "Evening queue from 18:00 — go 15:00–17:00. Neighbouring stalls serve the same style; any seat is fine.",
+      order: "떡볶이 2인분 주세요", orderRoman: "Tteokbokki i-inbun juseyo", orderEn: "Two portions of tteokbokki, please.",
+      mapQuery: "마복림 떡볶이 신당동"
+    },
+    {
+      en: "Wonjo Halmeoni Gireum Tteokbokki", ko: "원조할머니 기름떡볶이", roman: "Wonjo Halmeoni Gireum Tteokbokki",
+      city: "Seoul", cityKo: "서울", area: "Jongno-gu · Tongin Market", addr: "",
+      cat: "tteokbokki", since: 1956, approx: false, bonus: false,
+      menuEn: "Pan-fried oil tteokbokki", menuKo: "기름떡볶이",
+      spice: 2, meat: ["🐟 Fish sauce"], pork: "No pork",
+      allergens: "Wheat · soy · fish",
+      keywords: "tteokbokki rice cake 떡볶이 통인시장 분식",
+      check: "Inside Tongin Market — sign 「원조할머니」 since 1956. The oil-fried style (not soup-style) is the original.",
+      lineTip: "Market lunch rush 12:00–13:30 — go after 14:00. Try the Tongin Market coin lunchbox (엽전 도시락) next door.",
+      order: "기름떡볶이 1인분 주세요", orderRoman: "Gireum-tteokbokki il-inbun juseyo", orderEn: "One portion of oil-fried tteokbokki, please.",
+      mapQuery: "원조할머니 기름떡볶이 통인시장"
+    },
+    {
+      en: "Monnyeo Gimbap (Mother & Daughter)", ko: "모녀김밥", roman: "Monnyeo Gimbap",
+      city: "Seoul", cityKo: "서울", area: "Jongno-gu · Gwangjang Market", addr: "",
+      cat: "kimbap", since: 1975, approx: false, bonus: false,
+      menuEn: "Classic kimbap (seaweed rice roll)", menuKo: "김밥",
+      spice: 0, meat: ["🥚 Egg", "🐟 Crab stick"], pork: "May contain ham",
+      allergens: "Wheat · soy · egg · crab (surimi) · sesame",
+      keywords: "kimbap gimbap seaweed rice roll 김밥 광장시장 분식",
+      check: "Gwangjang Market is packed with kimbap stalls — original 「모녀김밥」 has the since-1975 sign. Don't sit down at a stall that waves you in before you've seen the name.",
+      lineTip: "Lunch 12:00–14:00 is a crush — go 10:30 or 15:00–17:00. Takeaway kimbap is the fastest.",
+      order: "김밥 한 줄 주세요", orderRoman: "Gimbap han jul juseyo", orderEn: "One kimbap roll, please.",
+      mapQuery: "광장시장 모녀김밥"
+    },
+    {
+      en: "Jinsunja Egg-Roll Gimbap · Bongcheon Main", ko: "진순자계란말이김밥 봉천본점", roman: "Jinsunja Gyeranmari Gimbap",
+      city: "Seoul", cityKo: "서울", area: "Gwanak-gu · Bongcheon-dong", addr: "서울 관악구 청룡1길 19 (봉천동 894-2) · ☎ 02-883-1824",
+      cat: "kimbap", since: 1981, approx: true, bonus: false,
+      menuEn: "Egg-roll kimbap with pickled radish kimchi (jjangji)", menuKo: "짠지 계란말이김밥",
+      spice: 0, meat: ["🥚 Egg"], pork: "No pork",
+      allergens: "Egg · wheat · soy · sesame",
+      keywords: "kimbap gimbap egg roll 김밥 계란말이 봉천 관악구",
+      check: "Bongcheon main branch since ~1981 — sign 「진순자계란말이김밥 봉천본점」. TV: Comedy TV 《맛있는 녀석들》, SBS 《생활경제》, tvN 《세얼간이》.",
+      lineTip: "Small shop, lunch queue — go 10:30 or after 14:00, or grab takeaway kimbap.",
+      order: "계란말이김밥 한 줄 주세요", orderRoman: "Gyeran-mari gimbap han jul juseyo", orderEn: "One egg-roll kimbap, please.",
+      mapQuery: "진순자계란말이김밥 봉천본점"
+    },
+    {
+      en: "Myeongdong Yeongyang Center", ko: "명동영양센터", roman: "Myeongdong Yeongyang Center",
+      city: "Seoul", cityKo: "서울", area: "Jung-gu · Myeongdong", addr: "서울 중구 명동8길 22",
+      cat: "chicken", since: 1960, approx: false, bonus: false,
+      menuEn: "Old-school electric rotisserie whole chicken", menuKo: "옛날 전기구이 통닭",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · sesame (some brine)",
+      keywords: "chicken fried chicken whole chicken 통닭 명동 전기구이",
+      check: "Myeongdong has many '영양센터' look-alikes — the original is 「명동영양센터」 since 1960, the whole-chicken rotisserie on Myeongdong 8-gil.",
+      lineTip: "Dinner rush 18:00–20:00 — takeaway is quick. Short-line backup: 반포치킨 (Seocho) if you're south of the river.",
+      order: "옛날 통닭 한 마리 주세요", orderRoman: "Yet-nal tongdak han mari juseyo", orderEn: "One old-school whole chicken, please.",
+      mapQuery: "명동영양센터 서울"
+    },
+    {
+      en: "Geoin Tongdak", ko: "거인통닭", roman: "Geoin Tongdak",
+      city: "Busan", cityKo: "부산", area: "Busan", addr: "",
+      cat: "chicken", since: 1975, approx: false, bonus: false,
+      menuEn: "Classic fried whole chicken", menuKo: "후라이드 통닭",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · wheat · soy",
+      keywords: "chicken fried chicken whole chicken 통닭 부산 후라이드",
+      check: "Busan original since 1975 — sign 「거인통닭」. Ask for the plain fried chicken (후라이드), not a sauced variant.",
+      lineTip: "Evening takeaway rush 18:00–20:00 — call ahead or go 17:00. Short-line backup: 희망통닭 (Busan, since 1983).",
+      order: "통닭 한 마리 주세요", orderRoman: "Tongdak han mari juseyo", orderEn: "One whole fried chicken, please.",
+      mapQuery: "거인통닭 부산"
+    },
+    {
+      en: "Oneul Tongdak", ko: "오늘통닭", roman: "Oneul Tongdak",
+      city: "Seoul", cityKo: "서울", area: "Seoul", addr: "",
+      cat: "chicken", since: 1977, approx: false, bonus: false,
+      menuEn: "Classic fried whole chicken", menuKo: "통닭",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · wheat · soy",
+      keywords: "chicken fried chicken whole chicken 통닭 후라이드",
+      check: "Since 1977 — sign 「오늘통닭」. The old-school paper-box takeaway is how locals order.",
+      lineTip: "Dinner rush 18:00–20:00 — go 17:00 or after 20:30. Short-line backup: 반포치킨 (Seocho, since 1977).",
+      order: "통닭 한 마리 주세요", orderRoman: "Tongdak han mari juseyo", orderEn: "One whole fried chicken, please.",
+      mapQuery: "오늘통닭 서울"
+    },
+    {
+      en: "Banpo Chicken", ko: "반포치킨", roman: "Banpo Chicken",
+      city: "Seoul", cityKo: "서울", area: "Seocho-gu · Banpo", addr: "",
+      cat: "chicken", since: 1977, approx: false, bonus: false,
+      menuEn: "Old-school fried whole chicken", menuKo: "옛날 통닭",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · wheat · soy",
+      keywords: "chicken fried chicken whole chicken 통닭 반포 서초",
+      check: "Original since 1977 — sign 「반포치킨」. Don't mistake newer chicken-and-beer shops near Banpo for it.",
+      lineTip: "Evening queue 18:00–20:00 — call ahead for takeaway or go 17:00.",
+      order: "통닭 한 마리 주세요", orderRoman: "Tongdak han mari juseyo", orderEn: "One whole fried chicken, please.",
+      mapQuery: "반포치킨 서초구"
+    },
+    {
+      en: "Huimang Tongdak", ko: "희망통닭", roman: "Huimang Tongdak",
+      city: "Busan", cityKo: "부산", area: "Busan", addr: "",
+      cat: "chicken", since: 1983, approx: false, bonus: false,
+      menuEn: "Classic fried whole chicken", menuKo: "통닭",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · wheat · soy",
+      keywords: "chicken fried chicken whole chicken 통닭 부산 후라이드",
+      check: "Busan classic since 1983 — sign 「희망통닭」.",
+      lineTip: "Dinner rush 18:00–20:00 — go 17:00 or order takeaway.",
+      order: "통닭 한 마리 주세요", orderRoman: "Tongdak han mari juseyo", orderEn: "One whole fried chicken, please.",
+      mapQuery: "희망통닭 부산"
+    },
+    {
+      en: "Wonjo Bibim Dangmyeon", ko: "원조 비빔당면", roman: "Wonjo Bibim Dangmyeon",
+      city: "Busan", cityKo: "부산", area: "Jung-gu · Nampo-dong", addr: "",
+      cat: "noodles", since: 1963, approx: false, bonus: true,
+      menuEn: "Spicy sweet glass-noodle bibim (street snack)", menuKo: "비빔당면",
+      spice: 2, meat: ["🐟 Fish sauce"], pork: "No pork",
+      allergens: "Sweet potato glass noodles · soy · fish · sesame · chili",
+      keywords: "noodles noodle dangmyeon glass noodle 비빔당면 남포동 분식",
+      check: "Nampo-dong snack street — original since 1963, sign 「원조 비빔당면」. Served in small paper cups; order 2–3.",
+      lineTip: "Street-stall pace — no real queue; drop by in the afternoon. Cash helps.",
+      order: "비빔당면 두 개 주세요", orderRoman: "Bibim dangmyeon du gae juseyo", orderEn: "Two cups of bibim glass noodles, please.",
+      mapQuery: "원조 비빔당면 남포동"
+    }
+  ];
+
+  var CHIPS = [
+    { key: "all", label: "All" },
+    { key: "cat:samgyetang", label: "Samgyetang" },
+    { key: "cat:tteokbokki", label: "Tteokbokki" },
+    { key: "cat:kimbap", label: "Kimbap" },
+    { key: "cat:chicken", label: "Fried Chicken" },
+    { key: "cat:noodles", label: "Noodles" },
+    { key: "city:Seoul", label: "Seoul" },
+    { key: "city:Busan", label: "Busan" }
+  ];
+
+  var state = { chip: "all", q: "" };
+  var searchEl = document.getElementById("foodSearch");
+  var chipsEl = document.getElementById("foodChips");
+  var listEl = document.getElementById("foodList");
+  var countEl = document.getElementById("foodCount");
+
+  function yearsBadge(f) {
+    var yrs = 2026 - f.since;
+    return (f.approx ? "Since ~" + f.since : "Since " + f.since) + " · " + (f.approx ? "~" : "") + yrs + " yrs";
+  }
+  function haystack(f) {
+    return [f.en, f.ko, f.roman, f.city, f.cityKo, f.area, f.addr, f.menuEn, f.menuKo, f.cat, CAT_LABEL[f.cat],
+      f.keywords, f.order, f.orderEn, f.orderEn.replace(/ /g, ""), String(f.since), f.allergens, f.meat.join(" "), f.pork]
+      .join(" ").toLowerCase();
+  }
+  function matchChip(f, key) {
+    if (key === "all") return true;
+    if (key.indexOf("cat:") === 0) return f.cat === key.slice(4);
+    if (key.indexOf("city:") === 0) return f.city === key.slice(5);
+    return true;
+  }
+  function matchQuery(f, q) {
+    if (!q) return true;
+    var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    var hay = haystack(f);
+    return terms.every(function(t) { return hay.indexOf(t) !== -1; });
+  }
+  function mapsLinks(f) {
+    var q = f.mapQuery || (f.ko + " " + f.city);
+    return {
+      naver: "https://map.naver.com/p/search/" + encodeURIComponent(q),
+      google: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q)
+    };
+  }
+  function cardHTML(f) {
+    var links = mapsLinks(f);
+    var tags = [];
+    tags.push('<span class="tag city-' + f.city.toLowerCase() + '">📍 ' + esc(f.city) + (f.area && f.area !== f.city ? " · " + esc(f.area) : "") + "</span>");
+    tags.push('<span class="tag cat">' + esc(CAT_LABEL[f.cat]) + "</span>");
+    tags.push('<span class="tag spice-' + f.spice + '">' + (f.spice === 0 ? "🌡️ " : SPICE_ICON[f.spice] + " ") + esc(SPICE_LABEL[f.spice]) + "</span>");
+    f.meat.forEach(function(m) { tags.push('<span class="tag">' + esc(m) + "</span>"); });
+    tags.push('<span class="tag ' + (f.pork === "No pork" ? "nopork" : "pork-ok") + '">' + (f.pork === "No pork" ? "🚫🐷 Pork-free" : "⚠️ " + esc(f.pork)) + "</span>");
+
+    var locBits = [];
+    if (f.addr) locBits.push(esc(f.addr));
+    locBits.push("🗺️ " + esc(f.area === f.city ? f.city : f.city + " · " + f.area));
+    return '' +
+      '<article class="spot" data-cat="' + esc(f.cat) + '" data-city="' + esc(f.city) + '">' +
+        '<div class="spot-top">' +
+          '<div>' +
+            '<div class="spot-name">' + esc(f.en) + '</div>' +
+            '<div class="spot-ko">' + esc(f.ko) + ' · ' + esc(f.roman) + '</div>' +
+          '</div>' +
+          '<div class="badge-since' + (f.bonus ? " bonus" : "") + '">' + (f.bonus ? "🎁 Bonus<br>" : "") + esc(yearsBadge(f)) + '</div>' +
+        '</div>' +
+        '<div class="tag-row">' + tags.join("") + '</div>' +
+        '<div class="menu-line"><b>🍽️ Signature:</b> ' + esc(f.menuEn) + ' <span style="color:var(--sub);font-weight:700;">(' + esc(f.menuKo) + ')</span></div>' +
+        '<div class="loc-line">📍 ' + (f.addr ? esc(f.addr) : esc(f.city) + " · " + esc(f.area)) + '</div>' +
+        '<div class="kv">' +
+          '<div><b>🔎 Original check:</b> ' + esc(f.check) + '</div>' +
+          '<div><b>⏱️ Short-line tip:</b> ' + esc(f.lineTip) + '</div>' +
+          '<div><b>⚠️ Allergy note:</b> ' + esc(f.allergens) + '</div>' +
+        '</div>' +
+        '<div class="order-box">' +
+          '<div class="order-row">' +
+            '<div><div class="order-ko">' + esc(f.order) + '</div>' +
+            '<div class="order-rom">' + esc(f.orderRoman) + '</div>' +
+            '<div class="order-en">' + esc(f.orderEn) + '</div></div>' +
+            '<button type="button" class="copy-btn" data-copy="' + esc(f.order) + '" aria-label="Copy Korean order phrase for ' + esc(f.en) + '">📋 Copy KR</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="map-row">' +
+          '<a class="map-btn naver" href="' + links.naver + '" target="_blank" rel="noopener">🟢 Naver Map</a>' +
+          '<a class="map-btn google" href="' + links.google + '" target="_blank" rel="noopener">🔵 Google Maps</a>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function renderChips() {
+    chipsEl.innerHTML = "";
+    CHIPS.forEach(function(c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (state.chip === c.key ? " on" : "");
+      b.textContent = c.label;
+      b.setAttribute("data-chip", c.key);
+      b.setAttribute("aria-pressed", state.chip === c.key ? "true" : "false");
+      b.addEventListener("click", function() {
+        state.chip = c.key;
+        renderChips();
+        renderList();
+      });
+      chipsEl.appendChild(b);
+    });
+  }
+
+  function renderList() {
+    var shown = FOOD.filter(function(f) { return matchChip(f, state.chip) && matchQuery(f, state.q); });
+    countEl.textContent = "Showing " + shown.length + " of " + FOOD.length + " spots" +
+      (state.q ? ' for "' + state.q + '"' : "") + (state.chip !== "all" ? " · filter: " + chipLabel(state.chip) : "");
+    if (!shown.length) {
+      listEl.innerHTML = '<div class="empty">No match 😕<br>Try "kimbap", "김밥", "samgyetang", "chicken", "seoul" or tap <b>All</b>.</div>';
+      return;
+    }
+    listEl.innerHTML = shown.map(cardHTML).join("");
+  }
+  function chipLabel(key) {
+    var c = CHIPS.find(function(x) { return x.key === key; });
+    return c ? c.label : key;
+  }
+
+  searchEl.addEventListener("input", function() {
+    state.q = searchEl.value.trim();
+    renderList();
+  });
+
+  renderChips();
+  renderList();
+})();
+
+</script>
+
+</body>
+</html>

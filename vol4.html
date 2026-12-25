@@ -1,0 +1,1804 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>K-Culture Pop · Korea Helper 3-in-1 (Live Rates) — FX / KRW + K-Food Finder + K-Recipe Helper</title>
+<style>
+  :root {
+    --bg: #f3f6f7;
+    --card: #ffffff;
+    --ink: #10202b;
+    --sub: #5c707d;
+    --line: #d8e2e6;
+    --accent: #0f766e;
+    --accent-soft: #e6f5f3;
+    --warn-bg: #fff8e8;
+    --warn-line: #f0d08a;
+    --warn-ink: #6e4f0e;
+    --coral: #e25c35;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 16px 14px 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  header.app-head { padding: 4px 2px 12px; }
+  .edition {
+    display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.3px;
+    color: var(--accent); background: var(--accent-soft); border: 1px solid #b8e0da;
+    border-radius: 999px; padding: 4px 10px; margin-bottom: 8px;
+  }
+  header.app-head h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.4px; font-weight: 800; }
+  header.app-head p { margin: 0; font-size: 13.5px; color: var(--sub); line-height: 1.45; }
+
+  /* Top-level tool tabs */
+  .main-tabs {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; gap: 6px; padding: 8px 0 10px; margin: 0 -2px 10px;
+    background: var(--bg);
+  }
+  .mtab {
+    flex: 1 1 0; min-width: 0; padding: 11px 4px; border-radius: 14px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+    white-space: nowrap; transition: all 0.12s ease;
+  }
+  .mtab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 20px; padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(16, 32, 43, 0.04);
+  }
+
+  /* ---------- FX / KRW (inherited from KRW Instant Calculator v2) ---------- */
+  .tabs {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    margin-bottom: 12px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto; padding: 9px 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    transition: all 0.12s ease; font-family: inherit;
+  }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .dir-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .dir-btn {
+    padding: 10px 8px; border-radius: 12px; border: 1.5px solid var(--line);
+    background: #fff; color: var(--ink); font-size: 13.5px; font-weight: 700;
+    cursor: pointer; text-align: center; font-family: inherit;
+  }
+  .dir-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  .input-wrap {
+    position: relative; display: flex; align-items: center;
+    border: 2px solid var(--accent); border-radius: 16px;
+    padding: 10px 14px; background: #fff; margin-bottom: 10px;
+  }
+  .sym { font-size: 24px; font-weight: 800; color: var(--accent); margin-right: 10px; min-width: 28px; text-align: center; }
+  .amt {
+    flex: 1; border: 0; outline: 0; font-size: 28px; font-weight: 800;
+    color: var(--ink); background: transparent; width: 100%; min-width: 0;
+  }
+  .clear {
+    width: 30px; height: 30px; border-radius: 999px; border: 0;
+    background: #e9eff1; color: var(--sub); font-size: 18px; font-weight: 700;
+    cursor: pointer; flex: 0 0 auto;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .chip {
+    padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: #fff; color: var(--ink); font-size: 12.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .chip.vat.on { background: #fff0ec; border-color: var(--coral); color: var(--coral); }
+  .mini-label { font-size: 11.5px; font-weight: 800; color: var(--sub); margin: 0 0 6px 2px; letter-spacing: 0.2px; }
+  .hint { font-size: 11.5px; color: var(--sub); line-height: 1.45; margin: -6px 2px 12px; }
+
+  .result {
+    background: var(--accent-soft); border-radius: 16px;
+    padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+  }
+  .result-label { font-size: 13px; font-weight: 700; color: var(--sub); }
+  .result-sub { font-size: 11.5px; color: var(--sub); margin-top: 2px; line-height: 1.35; }
+  .result-val { font-size: 32px; font-weight: 900; color: var(--accent); letter-spacing: -0.6px; text-align: right; }
+
+  .qt-title { font-size: 13.5px; font-weight: 800; margin: 0 0 10px; color: var(--ink); }
+  .qt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .qt-row {
+    background: #f5f8f9; border: 1px solid #e6edf0; border-radius: 12px;
+    padding: 9px 11px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px;
+  }
+  .qt-row span { color: var(--sub); font-weight: 600; }
+  .qt-row b { color: var(--ink); font-weight: 800; }
+
+  .rate-row {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; font-size: 13px;
+  }
+  .rate-input {
+    width: 96px; padding: 6px 8px; border-radius: 10px;
+    border: 1.5px solid var(--line); font: inherit; font-weight: 800;
+    color: var(--ink); text-align: right; background: #fff;
+  }
+  .rate-note { margin-top: 8px; font-size: 12px; color: var(--sub); line-height: 1.4; }
+  .live-status {
+    margin-top: 8px; padding: 7px 10px; border-radius: 10px;
+    font-size: 12px; font-weight: 800; line-height: 1.4;
+    background: #eef2f4; color: var(--sub); border: 1px solid var(--line);
+  }
+  .live-status.live { background: var(--accent-soft); color: var(--accent); border-color: #b8e0da; }
+  .live-status.snapshot { background: #eef2f4; color: var(--sub); border-color: var(--line); }
+  .live-status.loading { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-line); }
+
+  .warn {
+    background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink);
+    border-radius: 16px; padding: 12px 14px; font-size: 12.5px; line-height: 1.5;
+    margin-bottom: 12px;
+  }
+  .warn strong { display: block; margin-bottom: 4px; font-size: 13px; }
+
+  .store-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .store-link {
+    display: block; text-align: center; padding: 11px 10px; border-radius: 12px;
+    background: var(--ink); color: #fff; text-decoration: none; font-size: 13px; font-weight: 700;
+  }
+  .store-link.sec { background: var(--accent); }
+
+  /* Collapsible cards (Home-screen guide, Noodle rescue, Magic seasoning) */
+  details.fold { padding: 0; overflow: hidden; }
+  details.fold > summary {
+    list-style: none; cursor: pointer; padding: 14px 16px;
+    font-size: 13.5px; font-weight: 800; color: var(--ink);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::after { content: "＋"; font-size: 16px; font-weight: 800; color: var(--accent); flex: 0 0 auto; }
+  details.fold[open] > summary::after { content: "－"; }
+  details.fold[open] > summary { border-bottom: 1px solid var(--line); }
+  .fold-body { padding: 12px 16px 16px; }
+
+  /* ---------- Banners / search ---------- */
+  .banner { border-radius: 16px; padding: 11px 14px; font-size: 12.5px; line-height: 1.5; margin-bottom: 12px; }
+  .banner.info { background: var(--accent-soft); border: 1px solid #b8e0da; color: #0b4f4a; }
+  .verified-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #e8f6ee; color: #166534; border: 1px solid #b7e2c6;
+    border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 800;
+  }
+  .search-wrap { position: relative; margin-bottom: 10px; }
+  .search-wrap .search-ico { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 15px; pointer-events: none; }
+  .search-input {
+    width: 100%; padding: 13px 14px 13px 40px; border-radius: 14px;
+    border: 1.5px solid var(--line); background: #fff; color: var(--ink);
+    font-size: 15px; font-family: inherit; outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12); }
+  .count-line { font-size: 12px; color: var(--sub); font-weight: 700; margin: 0 2px 10px; }
+  .empty { text-align: center; padding: 26px 12px; color: var(--sub); font-size: 13.5px; line-height: 1.5; background: #fff; border: 1px dashed var(--line); border-radius: 18px; }
+
+  /* ---------- K-Food Finder cards ---------- */
+  .spot {
+    background: #fff; border: 1px solid var(--line); border-radius: 20px;
+    padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(16, 32, 43, 0.04);
+  }
+  .spot-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .spot-name { font-size: 17px; font-weight: 800; line-height: 1.25; }
+  .spot-ko { font-size: 13px; color: var(--sub); font-weight: 700; margin-top: 2px; }
+  .badge-since {
+    flex: 0 0 auto; background: #fff4e5; border: 1px solid #f0c88a; color: #8a4b0f;
+    border-radius: 10px; padding: 5px 8px; font-size: 11.5px; font-weight: 800;
+    white-space: nowrap; text-align: center; line-height: 1.3;
+  }
+  .badge-since.bonus { background: #eef4ff; border-color: #c9dafc; color: #1f4fa3; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .tag { font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; background: #f1f5f7; border: 1px solid #e1e9ec; color: #3c515d; }
+  .tag.city-seoul { background: #eef4ff; border-color: #c9dafc; color: #1f4fa3; }
+  .tag.city-busan { background: #eafaf4; border-color: #b5e6d3; color: #0f6b4a; }
+  .tag.cat { background: var(--accent-soft); border-color: #b8e0da; color: var(--accent); }
+  .tag.spice-1 { background: #fff6e8; border-color: #f2d3a0; color: #8a5a12; }
+  .tag.spice-2 { background: #fff0ea; border-color: #f3bda9; color: #a33f1b; }
+  .tag.spice-3 { background: #ffeae4; border-color: #ef9f88; color: #9b2c0f; }
+  .tag.pork-ok { background: #fdf1f5; border-color: #f2c4d6; color: #9c2a56; }
+  .tag.nopork { background: #f3f6f7; border-color: #e1e9ec; color: #3c515d; }
+  .menu-line { font-size: 13.5px; margin-top: 10px; color: var(--ink); line-height: 1.45; }
+  .menu-line b { font-weight: 800; }
+  .loc-line { font-size: 12px; color: var(--sub); margin-top: 4px; line-height: 1.45; }
+  .kv { margin-top: 10px; font-size: 12.5px; line-height: 1.5; background: #f7fafb; border: 1px solid #e6eef1; border-radius: 12px; padding: 9px 11px; }
+  .kv div + div { margin-top: 7px; }
+  .kv b { color: var(--ink); }
+  .order-box { margin-top: 10px; border: 1px dashed #9fd3cc; background: var(--accent-soft); border-radius: 14px; padding: 10px 12px; }
+  .order-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .order-ko { font-size: 15.5px; font-weight: 800; line-height: 1.3; }
+  .order-rom { font-size: 12px; color: var(--sub); margin-top: 2px; }
+  .order-en { font-size: 12.5px; color: #274451; margin-top: 2px; }
+  .copy-btn {
+    flex: 0 0 auto; border: 0; background: var(--accent); color: #fff; border-radius: 10px;
+    padding: 9px 11px; font-weight: 800; font-size: 12px; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .copy-btn.copied { background: #166534; }
+  .map-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .map-btn { text-decoration: none; text-align: center; padding: 10px 8px; border-radius: 12px; color: #fff; font-weight: 800; font-size: 12.5px; }
+  .map-btn.naver { background: #03c75a; }
+  .map-btn.google { background: #1a73e8; }
+
+    /* ---------- K-Recipe Helper ---------- */
+  .menu-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .mchip {
+    border: 1px solid var(--line); background: #fff; border-radius: 12px;
+    padding: 8px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+    color: var(--ink); text-align: left; line-height: 1.25;
+  }
+  .mchip small { display: block; font-weight: 800; font-size: 10.5px; color: var(--accent); margin-top: 2px; }
+  .mchip.t3 small { color: var(--coral); }
+  .mchip.active { border-color: var(--accent); background: var(--accent-soft); }
+  .mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; background: #e7eef0; padding: 5px; border-radius: 16px; }
+  .mode-btn { border: 0; background: transparent; border-radius: 12px; padding: 10px 6px; font-weight: 800; font-size: 12.5px; color: var(--sub); cursor: pointer; font-family: inherit; }
+  .mode-btn.active { background: #fff; color: var(--accent); box-shadow: 0 1px 4px rgba(16, 32, 43, 0.12); }
+  .mode-note { font-size: 11.5px; color: var(--sub); margin: 0 2px 12px; line-height: 1.45; }
+
+  .rh { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .r-title { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.25; }
+  .r-ko { font-size: 13px; font-weight: 700; color: var(--sub); display: block; margin-top: 2px; }
+  .match-badge {
+    flex: 0 0 auto; border-radius: 10px; padding: 5px 9px; font-size: 11.5px; font-weight: 800;
+    white-space: nowrap; text-align: center; line-height: 1.3;
+  }
+  .match-badge.t1 { background: #e8f6ee; border: 1px solid #b7e2c6; color: #166534; }
+  .match-badge.t2 { background: #fff4e5; border: 1px solid #f0c88a; color: #8a4b0f; }
+  .match-badge.t3 { background: #fff0ec; border: 1px solid #f3bda9; color: #a33f1b; }
+  .r-tag { font-size: 13px; color: var(--ink); margin: 9px 0 0; line-height: 1.45; }
+  .r-warn { margin-top: 9px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); border-radius: 12px; padding: 9px 11px; font-size: 12px; line-height: 1.5; }
+  .r-core { margin-top: 9px; background: #fff0ec; border: 1px solid #f3bda9; color: #8a3216; border-radius: 12px; padding: 9px 11px; font-size: 12px; line-height: 1.5; }
+  .blk-title { font-size: 13px; font-weight: 800; margin: 14px 0 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .blk-title span { font-size: 11px; font-weight: 800; color: var(--accent); }
+  .ing-list { border-top: 1px solid #edf2f4; }
+  .ing-block { border-bottom: 1px solid #edf2f4; padding: 9px 0; }
+  .ing { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .ing-main { min-width: 0; flex: 1 1 auto; }
+  .ing-name { font-size: 13.5px; font-weight: 800; line-height: 1.35; }
+  .ing-ko { font-weight: 700; color: var(--sub); font-size: 12px; margin-left: 4px; }
+  .ing-qty { display: block; font-size: 12px; color: var(--sub); font-weight: 600; margin-top: 1px; }
+  .ing-alt { font-size: 12.5px; color: #0b4f4a; font-weight: 700; margin-top: 3px; line-height: 1.42; }
+  .ing-orig { font-size: 11.5px; color: var(--sub); margin-top: 2px; line-height: 1.4; }
+  .diy-btn {
+    flex: 0 0 auto; border: 1.5px solid var(--accent); background: #fff; color: var(--accent);
+    border-radius: 10px; padding: 7px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    font-family: inherit; white-space: nowrap;
+  }
+  .diy-btn.open { background: var(--accent); color: #fff; }
+  .diy-card { margin-top: 8px; border: 1px solid #b8e0da; background: #f0faf8; border-radius: 14px; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; color: #123f3b; }
+  .diy-card h4 { margin: 0 0 4px; font-size: 12.5px; font-weight: 800; color: var(--accent); }
+  .diy-card[hidden] { display: none; }
+  ol.steps { margin: 6px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.55; }
+  ol.steps li { margin-bottom: 5px; }
+
+  .seg { display: flex; gap: 6px; margin-bottom: 10px; }
+  .seg-btn {
+    flex: 1 1 0; border: 1px solid var(--line); background: #fff; border-radius: 12px;
+    padding: 9px 4px; font-size: 12px; font-weight: 800; color: var(--ink); cursor: pointer; font-family: inherit; line-height: 1.25;
+  }
+  .seg-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .seg-panel { display: none; font-size: 12.5px; line-height: 1.55; }
+  .seg-panel.active { display: block; }
+  .seg-panel b { font-weight: 800; }
+  .seg-panel ul { margin: 6px 0 0; padding-left: 18px; }
+  .seg-panel li { margin-bottom: 6px; }
+  .num-box { background: #f5f8f9; border: 1px solid #e6edf0; border-radius: 12px; padding: 9px 11px; margin-top: 8px; }
+
+  ol.uses { margin: 6px 0 0; padding-left: 20px; font-size: 12.5px; line-height: 1.55; }
+  ol.uses li { margin-bottom: 5px; }
+  .use-tag { display: inline-block; font-size: 10.5px; font-weight: 800; background: #eef4ff; color: #1f4fa3; border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+  .bulk-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+  .bulk-table th, .bulk-table td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #e6edf0; vertical-align: top; }
+  .bulk-table th { color: var(--sub); font-size: 11px; font-weight: 800; }
+  .bulk-table td b { font-weight: 800; }
+  .kw-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+
+  footer { font-size: 11.5px; color: var(--sub); text-align: center; line-height: 1.5; padding: 4px 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app-head">
+    <div class="edition">Vol. 4 Bonus · Live FX + offline ready</div>
+    <h1>Korea Helper</h1>
+    <p>Currency, original local food spots, recipes — one link, works online &amp; offline. Live rates auto-update; no sign-in, no tracking.</p>
+  </header>
+
+  <nav class="main-tabs" role="tablist" aria-label="Korea Helper tools">
+    <button type="button" class="mtab active" role="tab" aria-selected="true" data-tab="fx">💱 FX / KRW</button>
+    <button type="button" class="mtab" role="tab" aria-selected="false" data-tab="food">🍜 K-Food Finder</button>
+    <button type="button" class="mtab" role="tab" aria-selected="false" data-tab="recipe">🍳 K-Recipe Helper</button>
+  </nav>
+
+  <!-- ================= TAB 1 : FX / KRW ================= -->
+  <section class="panel active" id="panel-fx" role="tabpanel" aria-label="FX / KRW calculator">
+    <section class="card">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Choose currency"></div>
+
+      <div class="dir-row">
+        <button type="button" class="dir-btn active" id="dirK2F"></button>
+        <button type="button" class="dir-btn" id="dirF2K"></button>
+      </div>
+
+      <div class="input-wrap">
+        <span class="sym" id="inSym">₩</span>
+        <input id="amt" class="amt" type="text" inputmode="decimal" value="100,000" aria-label="Amount">
+        <button type="button" class="clear" id="clearBtn" aria-label="Clear">×</button>
+      </div>
+
+      <div class="chips" id="presets"></div>
+
+      <div class="mini-label">VAT / TAX</div>
+      <div class="chips" style="margin-bottom:10px;">
+        <button type="button" class="chip on" id="vatOff">No VAT</button>
+        <button type="button" class="chip vat" id="vatOn">+10% VAT</button>
+      </div>
+
+      <div class="mini-label">TIP (OPTIONAL)</div>
+      <div class="chips" id="tipChips" role="group" aria-label="Tip percentage">
+        <button type="button" class="chip on" data-tip="0">No tip</button>
+        <button type="button" class="chip" data-tip="5">Tip +5%</button>
+        <button type="button" class="chip" data-tip="10">Tip +10%</button>
+        <button type="button" class="chip" data-tip="15">Tip +15%</button>
+      </div>
+      <div class="hint">Korea has no obligatory tipping at restaurants or in taxis — add a tip only for tour guides, hotel porters, etc.</div>
+
+      <div class="result">
+        <div>
+          <div class="result-label" id="resLabel">Estimated total</div>
+          <div class="result-sub" id="resSub"></div>
+        </div>
+        <div class="result-val" id="resVal">$74.82</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="qt-title" id="qtTitle">Quick reference</h2>
+      <div class="qt-grid" id="qtGrid"></div>
+    </section>
+
+    <section class="card">
+      <div class="rate-row">
+        <span><b id="rateUnitLabel">1 USD</b> = <input id="rateInput" class="rate-input" type="number" step="0.01" min="0.01" max="100000" aria-label="Exchange rate in KRW"> <b>KRW</b></span>
+        <button type="button" class="chip" id="refreshBtn">↻ Refresh rates</button>
+        <button type="button" class="chip" id="syncBtn">↺ Reset to snapshot</button>
+      </div>
+      <div class="live-status snapshot" id="liveStatus" role="status" aria-live="polite">⚪ Offline snapshot (Dec 24, 2026)</div>
+      <div class="rate-note" id="rateNote">⚪ Offline snapshot: Woori Bank 24 Dec 2026 12:23 KST · edit your currency's rate above anytime</div>
+    </section>
+
+    <div class="warn">
+      <strong>Always pay in KRW (never your home currency!)</strong>
+      When a card terminal asks “KRW or USD/JPY/EUR?”, always choose <b>KRW</b>. Choosing your home currency triggers Dynamic Currency Conversion (DCC), often adding 3–8% extra fees.
+      <br><br>
+      <b>Surgical VAT refund note:</b> Korea’s tourist cosmetic-surgery 10% VAT refund ended for services supplied after <b>31 Dec 2025</b> (no 2027 extension passed). Retail shopping tax refunds (e.g. Olive Young / department stores) are separate and still active.
+    </div>
+
+    <details class="card fold">
+      <summary>📲 Save to your Home Screen (iPhone · Android · PC / Mac)</summary>
+      <div class="fold-body" style="font-size:12.5px;line-height:1.55;color:var(--ink);">
+        <b>iPhone / iPad:</b> open this file in <b>Safari</b> → tap <b>Share</b> (□↑) → <b>Add to Home Screen</b> → Add. In-app browsers (KakaoTalk, Instagram) only preview the file — use Safari or a free HTML viewer app to keep the online-free tools working.<br><br>
+        <b>Android:</b> open in <b>Chrome</b> → <b>⋮</b> menu → <b>Add to Home screen</b> (or <b>Install app</b>).<br><br>
+        <b>Windows / Mac:</b> open the link in your browser and bookmark it (<b>Ctrl+D</b> / <b>⌘+D</b>).<br><br>
+        <b>Online:</b> exchange rates refresh automatically when the page opens, or tap <b>↻ Refresh rates</b> anytime. The latest rates are saved on your device.<br><br>
+        <b>Offline:</b> everything in this file still works with no connection — the app quietly falls back to your saved rates, then to the built-in Dec 24, 2026 snapshot. You can also edit your currency's KRW rate yourself anytime, then tap ↺ Reset to snapshot to go back.
+      </div>
+    </details>
+
+    <section class="card">
+      <div style="font-size:13.5px;font-weight:800;margin-bottom:3px;">More from K-Culture Pop ($5 Guides)</div>
+      <div style="font-size:12.5px;color:var(--sub);">Vol. 1 K-POP Audition · Vol. 2 K-Beauty Seoul · Vol. 3 Plastic Surgery Defense</div>
+      <div class="store-row">
+        <a class="store-link" href="https://yuandbloom.gumroad.com" target="_blank" rel="noopener">Gumroad Store</a>
+        <a class="store-link sec" href="https://payhip.com/KCulturePop" target="_blank" rel="noopener">Payhip Store</a>
+      </div>
+    </section>
+  </section>
+
+  <!-- ================= TAB 2 : K-FOOD FINDER ================= -->
+  <section class="panel" id="panel-food" role="tabpanel" aria-label="K-Food Finder">
+    <div class="banner info">
+      <span class="verified-badge">📅 Data verified: Dec 2026</span>
+      <div style="margin-top:8px;">Hours &amp; prices change — <b>tap Map to check today's opening hours before you go.</b><br>
+      14 original single-dish shops (30–70+ yrs) + 1 bonus, Seoul &amp; Busan. English + 한국어, with a one-tap Korean order card and original-vs-copycat check tips.</div>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-ico" aria-hidden="true">🔎</span>
+      <input id="foodSearch" class="search-input" type="search" inputmode="search" autocomplete="off" placeholder="Search: kimbap · 김밥 · samgyetang · chicken · seoul…" aria-label="Search food spots">
+    </div>
+
+    <div class="chips" id="foodChips" role="group" aria-label="Filter by menu or city"></div>
+    <div class="count-line" id="foodCount" aria-live="polite"></div>
+    <div id="foodList"></div>
+  </section>
+
+    <!-- ================= TAB 3 : K-RECIPE HELPER ================= -->
+  <section class="panel" id="panel-recipe" role="tabpanel" aria-label="K-Recipe Helper">
+    <div class="banner info">
+      <b>🍳 Cook the original at home.</b> Pick a dish → the full ingredient list opens right away.
+      Toggle <b>Authentic 정통</b> ↔ <b>No Asian Mart 대체</b>, and tap <b>🛠 DIY / Make It</b> on a hard-to-find ingredient to make it in your own kitchen.
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-ico" aria-hidden="true">🔎</span>
+      <input id="recSearch" class="search-input" type="search" inputmode="search" autocomplete="off" placeholder="Search dish or ingredient: tteokbokki · 김밥 · ramyeon…" aria-label="Search recipes">
+    </div>
+
+    <div class="menu-chips" id="recChips" role="group" aria-label="Choose a dish"></div>
+
+    <div class="mode-row" role="group" aria-label="Ingredient mode">
+      <button type="button" class="mode-btn active" id="modeAuth" aria-pressed="true">✅ Authentic 정통</button>
+      <button type="button" class="mode-btn" id="modeSub" aria-pressed="false">🛒 No Asian Mart 대체</button>
+    </div>
+    <div class="mode-note" id="modeNote"></div>
+
+    <div id="recipeCard"></div>
+
+    <!-- Noodle rescue -->
+    <details class="card fold" id="noodleFold">
+      <summary>🍜 Noodle Rescue — 3-step fix when you can't find the right noodles</summary>
+      <div class="fold-body">
+        <div class="seg" id="noodleSeg" role="group" aria-label="Noodle method">
+          <button type="button" class="seg-btn active" data-step="0">1 · Swap Noodles</button>
+          <button type="button" class="seg-btn" data-step="1">2 · Scratch Dough</button>
+          <button type="button" class="seg-btn" data-step="2">3 · Ultra-Easy</button>
+        </div>
+
+        <div class="seg-panel active" id="noodleP0">
+          <b>Spaghetti + baking soda = bouncy ramen-style noodles.</b>
+          <div class="num-box">
+            <b>How:</b> bring a big pot of water to a boil, add <b>1/2–1 tsp baking soda</b>, then cook spaghetti <b>7–8 min</b>. The soda makes the wheat yellow and springy — very close to ramyun / 중화면 texture. It foams a lot: use a big pot and watch it.<br>
+            <b>Swap list:</b> fettuccine / linguine → thick flat noodle (jjajang-style) · frozen or vacuum udon → thick chewy udon bowl · instant ramen → just use the packets you have.
+          </div>
+        </div>
+
+        <div class="seg-panel" id="noodleP1">
+          <b>Hand-pulled / udon-style dough (2 ingredients, time instead of skill).</b>
+          <div class="num-box">
+            <b>Dough:</b> all-purpose flour <b>200 g</b> + salt <b>1 tsp</b> + water <b>90–100 ml</b> (about 45% hydration).<br>
+            <b>Method:</b> mix → knead 8–10 min until smooth → wrap in a bag and rest <b>30–60 min</b> → roll thin, fold, slice into noodles. For chewy udon, rest 30 min, then knead/step on the dough again before cutting.<br>
+            <b>Cook:</b> 3–5 min in boiling water. Pull & stretch the strips for a hand-pulled (수타) feel.
+          </div>
+        </div>
+
+        <div class="seg-panel" id="noodleP2">
+          <b>No flour? No time? These work in minutes.</b>
+          <ul>
+            <li><b>Dumpling wrappers (만두피):</b> stack, slice into strips → drop into soup for 1–2 min.</li>
+            <li><b>Rice paper:</b> dip in warm water 10 sec, roll up and slice into ribbons.</li>
+            <li><b>Supermarket dried noodles:</b> egg noodles / lo mein / instant noodles = fine for soup, stir-fry and jjapaguri.</li>
+            <li><b>Frozen udon or pre-made ramen:</b> the fastest "real" Korean noodle.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <!-- Magic ramen seasoning -->
+    <details class="card fold" id="seasonFold">
+      <summary>🧂 Magic Ramen Seasoning (마법의 라면스프) — 7 uses, honest warning &amp; where to buy</summary>
+      <div class="fold-body">
+        <div style="font-size:12.5px;line-height:1.55;color:var(--ink);">
+          A bland bowl at home is usually missing <b>one thing</b>: savory depth. A ramyun soup packet delivers it in seconds.
+        </div>
+
+        <h4 class="blk-title" style="margin-top:12px;">7 ways to use it</h4>
+        <ol class="uses">
+          <li><b>Fried rice</b> — swap salt &amp; soy for ½ packet.<span class="use-tag">볶음밥</span></li>
+          <li><b>Tteokbokki</b> — stir ½ packet into ketchup + sriracha sauce for instant depth.<span class="use-tag">떡볶이</span></li>
+          <li><b>Steamed egg / scrambled eggs</b> — ¼ packet into the egg mix.<span class="use-tag">계란찜</span></li>
+          <li><b>French fries &amp; popcorn seasoning</b> — toss ¼ packet with chili powder.<span class="use-tag">감자튀김·팝콘</span></li>
+          <li><b>Sundubu-jjigae / fish-cake soup broth</b> — ½ packet in 500 ml water = quick savory broth.<span class="use-tag">국물</span></li>
+          <li><b>Sauerkraut "kimchi" fried rice</b> — the cheat key (box below).<span class="use-tag">김치 대체</span></li>
+          <li><b>Spicy mayo dipping sauce</b> — ½ tsp packet + 2 tbsp mayo + a squeeze of lime.<span class="use-tag">디핑소스</span></li>
+        </ol>
+
+        <div class="r-core" style="margin-top:10px;">
+          <b>🥬 Kimchi cheat (no kimchi in your town):</b> squeeze <b>sauerkraut</b> very dry → fry 2–3 min on high heat to tame the sourness → add <b>½ packet Shin / Kimchi ramyun seasoning</b> + minced garlic + a pinch of sugar + butter or oil. <b>No extra soy or salt.</b> → 70–75% kimchi fried rice.
+        </div>
+
+        <div class="warn" style="margin-top:12px;">
+          <strong>⚠️ Check Before You Use — decide for yourself</strong>
+          <b>Sodium:</b> one ramyun packet ≈ 1,600–2,000 mg — about <b>80–90% of the WHO daily recommended 2,000 mg</b>.<br>
+          <b>Calories:</b> ~35–50 kcal per packet (mostly salt &amp; starch — not a meal).<br>
+          <b>MSG &amp; additives:</b> flavour enhancers (glutamates), maltodextrin, sometimes sugar — fine for most people, skip if you avoid them.<br>
+          <b>Allergens — read the label:</b> usually <b>wheat · soy · fish · beef</b>; some contain milk or egg. Vegan options exist (see below).<br>
+          <b>Rule of thumb:</b> <i>“Use 1/4–1/2 packet &amp; skip extra salt/soy sauce.”</i>
+        </div>
+
+        <h4 class="blk-title" style="margin-top:14px;">🛒 Where to buy bulk ramen seasoning overseas (Amazon USA examples)</h4>
+        <table class="bulk-table">
+          <thead><tr><th>Product</th><th style="width:34%;">Size</th><th style="width:24%;">Price*</th></tr></thead>
+          <tbody>
+            <tr><td><b>Ottogi O'Chef Rich Ramen Soup Base</b></td><td>285 g</td><td><b>~$10.98</b></td></tr>
+            <tr><td><b>Korean Spicy Ramen Soup Powder</b></td><td>285 g</td><td><b>~$10.99</b></td></tr>
+            <tr><td><b>East and Else Korean Spicy Beef</b></td><td>15 oz / 2.2 lb</td><td><b>~$18.99 / ~$38.99</b></td></tr>
+            <tr><td><b>Unha's Vegan Korean Spicy Ramen Seasoning</b></td><td>5.29 oz (150 g)</td><td>see listing</td></tr>
+          </tbody>
+        </table>
+        <div style="font-size:11px;color:var(--sub);line-height:1.45;margin-top:6px;">*Prices are Amazon USA listing examples checked Dec 2026 — verify at checkout. Availability changes.</div>
+
+        <div class="mini-label" style="margin-top:10px;">SEARCH KEYWORDS</div>
+        <div class="kw-row">
+          <button type="button" class="chip" data-copy="Korean ramen soup base powder bulk">📋 Korean ramen soup base powder bulk</button>
+          <button type="button" class="chip" data-copy="vegan Korean ramen seasoning">📋 vegan Korean ramen seasoning</button>
+        </div>
+        <div class="kw-row" style="margin-top:8px;">
+          <a class="map-btn google" style="flex:1;" href="https://www.amazon.com/s?k=Korean+ramen+soup+base+powder+bulk" target="_blank" rel="noopener">🔎 Search Amazon: ramen soup base bulk</a>
+          <a class="map-btn naver" style="flex:1;" href="https://www.amazon.com/s?k=vegan+Korean+ramen+seasoning" target="_blank" rel="noopener">🔎 Search Amazon: vegan seasoning</a>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    Works online &amp; offline — no app account, no tracking. Live FX via the free open.er-api.com feed; offline falls back to saved rates / snapshot.<br>
+    K-Culture Pop · Korea Helper · Data verified Dec 2026 · Hours &amp; prices may change — check the map before you go.
+  </footer>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  /* ---------- Shared helpers (used by the Finder tab too) ---------- */
+  function legacyCopy(t) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = t;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-999px"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+  window.KCP = {
+    esc: function(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function(m) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m];
+      });
+    },
+    copy: function(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).then(function() { return true; }).catch(function() { return legacyCopy(text); });
+      }
+      return Promise.resolve(legacyCopy(text));
+    }
+  };
+
+  /* One-tap copy for anything with data-copy="..." */
+  document.addEventListener("click", function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("[data-copy]") : null;
+    if (!btn) return;
+    var text = btn.getAttribute("data-copy") || "";
+    if (!text) return;
+    var original = btn.getAttribute("data-label") || btn.textContent;
+    btn.setAttribute("data-label", original);
+    window.KCP.copy(text).then(function(ok) {
+      btn.classList.add("copied");
+      btn.textContent = ok ? "✓ Copied!" : "Copy failed";
+      clearTimeout(btn._copyT);
+      btn._copyT = setTimeout(function() {
+        btn.classList.remove("copied");
+        btn.textContent = original;
+      }, 1600);
+    });
+  });
+
+  /* ---------- Top-level tool tabs ---------- */
+  var mtabs = Array.prototype.slice.call(document.querySelectorAll(".mtab"));
+  function showTab(key) {
+    mtabs.forEach(function(t) {
+      var on = t.getAttribute("data-tab") === key;
+      t.classList.toggle("active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".panel"), function(p) {
+      p.classList.toggle("active", p.id === "panel-" + key);
+    });
+  }
+  mtabs.forEach(function(t) {
+    t.addEventListener("click", function() {
+      showTab(t.getAttribute("data-tab"));
+      window.scrollTo(0, 0);
+    });
+  });
+
+  /* =========================================================
+     TAB 1 — FX / KRW calculator (live-rate web edition)
+     Inherits the v2 layout, 8 currencies, 2-way input,
+     quick table, VAT & rate editing.
+     Live rates: open.er-api.com/v6/latest/KRW (free, no key).
+     Offline / API failure: saved localStorage cache -> built-in
+     Dec 24, 2026 snapshot. Always silent (no error popups).
+     ========================================================= */
+  var SNAPSHOT_LABEL = "Woori Bank 24 Dec 2026 12:23 KST";
+  var SNAPSHOT_SHORT = "Dec 24, 2026";
+  var LIVE_API_URL = "https://open.er-api.com/v6/latest/KRW";
+  var LIVE_CACHE_KEY = "kcp_fx_live_v1";
+  // Initial snapshot: Woori Bank 24 Dec 2026 12:23 KST (KRW per `unit`)
+  var CURS = [
+    { code: "USD", label: "USD $", sym: "$", unit: 1, krwPerUnit: 1336.50, dec: 2, fPresets: [10, 50, 100, 300, 1000] },
+    { code: "JPY", label: "JPY ¥", sym: "¥", unit: 100, krwPerUnit: 826.12, dec: 0, fPresets: [1000, 5000, 10000, 50000, 100000] },
+    { code: "EUR", label: "EUR €", sym: "€", unit: 1, krwPerUnit: 1428.59, dec: 2, fPresets: [10, 50, 100, 300, 1000] },
+    { code: "CNY", label: "CNY ¥", sym: "¥", unit: 1, krwPerUnit: 199.75, dec: 2, fPresets: [50, 200, 500, 2000, 5000] },
+    { code: "GBP", label: "GBP £", sym: "£", unit: 1, krwPerUnit: 1707.24, dec: 2, fPresets: [10, 50, 100, 300, 1000] },
+    { code: "SGD", label: "SGD S$", sym: "S$", unit: 1, krwPerUnit: 1028.40, dec: 2, fPresets: [10, 50, 100, 500, 1000] },
+    { code: "THB", label: "THB ฿", sym: "฿", unit: 1, krwPerUnit: 39.24, dec: 0, fPresets: [500, 1000, 3000, 10000, 30000] },
+    { code: "VND", label: "VND ₫", sym: "₫", unit: 100, krwPerUnit: 5.12, dec: 0, fPresets: [100000, 500000, 1000000, 5000000] }
+  ];
+  var KRW_PRESETS = [10000, 50000, 100000, 500000, 1400000, 3000000];
+  var KRW_TABLE   = [10000, 50000, 100000, 500000, 1400000, 3000000];
+  var SNAPSHOT = {};
+  CURS.forEach(function(c) { SNAPSHOT[c.code] = c.krwPerUnit; });
+
+  var tabsEl = document.getElementById("tabs");
+  var dirK2F = document.getElementById("dirK2F");
+  var dirF2K = document.getElementById("dirF2K");
+  var inSym = document.getElementById("inSym");
+  var amtEl = document.getElementById("amt");
+  var clearBtn = document.getElementById("clearBtn");
+  var presetsEl = document.getElementById("presets");
+  var vatOff = document.getElementById("vatOff");
+  var vatOn = document.getElementById("vatOn");
+  var tipChips = document.getElementById("tipChips");
+  var resLabel = document.getElementById("resLabel");
+  var resSub = document.getElementById("resSub");
+  var resVal = document.getElementById("resVal");
+  var qtTitle = document.getElementById("qtTitle");
+  var qtGrid = document.getElementById("qtGrid");
+  var rateUnitLabel = document.getElementById("rateUnitLabel");
+  var rateInput = document.getElementById("rateInput");
+  var rateNote = document.getElementById("rateNote");
+  var syncBtn = document.getElementById("syncBtn");
+  var refreshBtn = document.getElementById("refreshBtn");
+  var liveStatus = document.getElementById("liveStatus");
+
+  var selCode = "USD";
+  var mode = "K2F"; // K2F = KRW -> Foreign, F2K = Foreign -> KRW
+  var addVat = false;
+  var tipPct = 0;
+  var refreshing = false;
+  var liveState = "snapshot"; // "live" | "snapshot"
+  var liveUpdatedUnix = 0;
+
+  function getCur() { return CURS.find(function(c) { return c.code === selCode; }) || CURS[0]; }
+  function saveState() {
+    try { localStorage.setItem("kcp_fx_v2", JSON.stringify({ selCode: selCode })); } catch (e) {}
+  }
+  function saveLiveCache(krwMap, unix) {
+    try { localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ krwMap: krwMap, updatedUnix: unix })); } catch (e) {}
+  }
+  function readLiveCache() {
+    try {
+      var c = JSON.parse(localStorage.getItem(LIVE_CACHE_KEY) || "null");
+      if (!c || !c.krwMap || !(c.updatedUnix > 0)) return null;
+      var ok = true;
+      CURS.forEach(function(cur) {
+        var v = Number(c.krwMap[cur.code]);
+        if (!(v > 0) || !isFinite(v)) ok = false;
+      });
+      return ok ? c : null;
+    } catch (e) { return null; }
+  }
+  function applyRates(krwMap) {
+    CURS.forEach(function(c) { if (krwMap[c.code] > 0) c.krwPerUnit = krwMap[c.code]; });
+  }
+  function fmtKst(unix) {
+    var d = new Date((unix + 9 * 3600) * 1000);
+    var mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()];
+    function p(n) { return n < 10 ? "0" + n : "" + n; }
+    return mon + " " + d.getUTCDate() + ", " + d.getUTCFullYear() + " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + " KST";
+  }
+  function setLiveStatus(unix, cached) {
+    liveState = "live";
+    liveUpdatedUnix = unix;
+    liveStatus.className = "live-status live";
+    liveStatus.textContent = "🟢 Live rate (updated " + fmtKst(unix) + (cached ? " · saved" : "") + ")";
+  }
+  function setSnapshotStatus() {
+    liveState = "snapshot";
+    liveUpdatedUnix = 0;
+    liveStatus.className = "live-status snapshot";
+    liveStatus.textContent = "⚪ Offline snapshot (" + SNAPSHOT_SHORT + ")";
+  }
+  function applyFallback() {
+    var cache = readLiveCache();
+    if (cache) {
+      applyRates(cache.krwMap);
+      setLiveStatus(cache.updatedUnix, true);
+      rateNote.textContent = "🟢 Saved live rates on this device · edit your currency's rate above anytime";
+    } else {
+      applyRates(SNAPSHOT);
+      setSnapshotStatus();
+      rateNote.textContent = "⚪ Offline snapshot: " + SNAPSHOT_LABEL + " · edit your currency's rate above anytime";
+    }
+    renderAll(true);
+  }
+  function refreshRates(isAuto) {
+    if (refreshing) return;
+    if (typeof fetch !== "function") {
+      if (!isAuto) applyFallback();
+      return;
+    }
+    refreshing = true;
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = "↻ Refreshing…";
+    var finish = function() {
+      refreshing = false;
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = "↻ Refresh rates";
+    };
+    var fail = function() {
+      finish();
+      if (!isAuto || liveState !== "live") applyFallback();
+    };
+    if (!isAuto) {
+      liveStatus.className = "live-status loading";
+      liveStatus.textContent = "⏳ Updating rates…";
+    }
+    try {
+      fetch(LIVE_API_URL, { cache: "no-store" })
+        .then(function(resp) {
+          if (!resp || resp.ok === false) throw new Error("http");
+          return resp.json();
+        })
+        .then(function(data) {
+          if (!data || data.result !== "success" || !data.rates) throw new Error("api");
+          var map = {};
+          var good = true;
+          CURS.forEach(function(c) {
+            var r = Number(data.rates[c.code]);
+            var v = r > 0 ? c.unit / r : 0;
+            if (!(v > 0) || !isFinite(v)) good = false;
+            else map[c.code] = Math.round(v * 10000) / 10000;
+          });
+          if (!good) throw new Error("rates");
+          applyRates(map);
+          var unix = Number(data.time_last_update_unix) || Math.floor(Date.now() / 1000);
+          saveLiveCache(map, unix);
+          setLiveStatus(unix, false);
+          rateNote.textContent = "🟢 Live rates: open.er-api.com · edit your currency's rate above anytime";
+          finish();
+          renderAll(true);
+        })
+        .catch(function() { fail(); });
+    } catch (e) { fail(); }
+  }
+
+  // Restore: selected currency, then saved live cache, else built-in snapshot.
+  try {
+    var saved = JSON.parse(localStorage.getItem("kcp_fx_v2") || "null");
+    if (saved && saved.selCode && CURS.some(function(c) { return c.code === saved.selCode; })) selCode = saved.selCode;
+  } catch (e) {}
+  var cachedRates = readLiveCache();
+  if (cachedRates) {
+    applyRates(cachedRates.krwMap);
+    setLiveStatus(cachedRates.updatedUnix, true);
+    rateNote.textContent = "🟢 Saved live rates on this device · edit your currency's rate above anytime";
+  } else {
+    setSnapshotStatus();
+    rateNote.textContent = "⚪ Offline snapshot: " + SNAPSHOT_LABEL + " · edit your currency's rate above anytime";
+  }
+
+  function fmt(num, dec) {
+    return num.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function parseNum(s) {
+    var clean = String(s || "").replace(/[^0-9.]/g, "");
+    var n = parseFloat(clean);
+    return isFinite(n) && n >= 0 ? n : 0;
+  }
+  function shortKrw(v) {
+    if (v >= 1000000) return "₩" + (v / 1000000) + "M";
+    if (v >= 1000) return "₩" + (v / 1000) + "k";
+    return "₩" + v;
+  }
+  function shortForeign(c, v) {
+    if (v >= 1000000) return c.sym + (v / 1000000) + "M";
+    if (v >= 10000) return c.sym + (v / 1000) + "k";
+    return c.sym + v.toLocaleString("en-US");
+  }
+
+  function renderTabs() {
+    tabsEl.innerHTML = "";
+    CURS.forEach(function(c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "tab" + (c.code === selCode ? " active" : "");
+      b.textContent = c.label;
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", c.code === selCode ? "true" : "false");
+      b.addEventListener("click", function() {
+        selCode = c.code;
+        saveState();
+        renderAll(true);
+      });
+      tabsEl.appendChild(b);
+    });
+  }
+
+  function renderPresets() {
+    var c = getCur();
+    presetsEl.innerHTML = "";
+    var list = mode === "K2F" ? KRW_PRESETS : c.fPresets;
+    list.forEach(function(v) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = mode === "K2F" ? shortKrw(v) : shortForeign(c, v);
+      b.addEventListener("click", function() {
+        amtEl.value = v.toLocaleString("en-US");
+        renderResult();
+      });
+      presetsEl.appendChild(b);
+    });
+  }
+
+  function renderResult() {
+    var c = getCur();
+    var raw = parseNum(amtEl.value);
+    var vatMult = addVat ? 1.1 : 1;
+    var tipMult = 1 + tipPct / 100;
+    var total = raw * vatMult * tipMult;
+    var krwPer1 = c.krwPerUnit / c.unit;
+    var extras = [];
+    if (addVat) extras.push("+10% VAT");
+    if (tipPct) extras.push("+" + tipPct + "% tip");
+
+    dirK2F.textContent = "KRW (₩) → " + c.code;
+    dirF2K.textContent = c.code + " → KRW (₩)";
+    dirK2F.classList.toggle("active", mode === "K2F");
+    dirF2K.classList.toggle("active", mode === "F2K");
+
+    vatOff.classList.toggle("on", !addVat);
+    vatOn.classList.toggle("on", addVat);
+    Array.prototype.forEach.call(tipChips.children, function(b) {
+      b.classList.toggle("on", Number(b.getAttribute("data-tip")) === tipPct);
+    });
+
+    inSym.textContent = mode === "K2F" ? "₩" : c.sym;
+
+    if (mode === "K2F") {
+      var fVal = total / krwPer1;
+      resLabel.textContent = "Approx. in " + c.code;
+      resSub.textContent = extras.length
+        ? "Includes " + extras.join(" & ") + " (₩" + Math.round(total).toLocaleString("en-US") + ")"
+        : "1 " + c.code + " ≈ ₩" + fmt(krwPer1, krwPer1 < 10 ? 3 : krwPer1 < 100 ? 2 : 0);
+      resVal.textContent = c.sym + fmt(fVal, c.dec);
+    } else {
+      var kVal = Math.round(total * krwPer1);
+      resLabel.textContent = "Approx. in KRW";
+      resSub.textContent = extras.length
+        ? "Includes " + extras.join(" & ") + " (" + c.sym + fmt(total, c.dec) + ")"
+        : c.unit + " " + c.code + " = ₩" + fmt(c.krwPerUnit, 2);
+      resVal.textContent = "₩" + kVal.toLocaleString("en-US");
+    }
+
+    // Quick reference table
+    qtTitle.textContent = mode === "K2F" ? "KRW → " + c.code + " quick table" : c.code + " → KRW quick table";
+    qtGrid.innerHTML = "";
+    var rows = mode === "K2F" ? KRW_TABLE : c.fPresets;
+    rows.forEach(function(v) {
+      var div = document.createElement("div");
+      div.className = "qt-row";
+      if (mode === "K2F") {
+        div.innerHTML = "<span>₩" + v.toLocaleString("en-US") + "</span><b>" + c.sym + fmt(v / krwPer1, c.dec) + "</b>";
+      } else {
+        div.innerHTML = "<span>" + c.sym + v.toLocaleString("en-US") + "</span><b>₩" + Math.round(v * krwPer1).toLocaleString("en-US") + "</b>";
+      }
+      qtGrid.appendChild(div);
+    });
+  }
+
+  function renderAll(updateRateBox) {
+    renderTabs();
+    renderPresets();
+    if (updateRateBox) {
+      var c = getCur();
+      rateUnitLabel.textContent = c.unit + " " + c.code;
+      rateInput.value = Math.round(c.krwPerUnit * 100) / 100;
+    }
+    renderResult();
+  }
+
+  dirK2F.addEventListener("click", function() {
+    if (mode !== "K2F") {
+      mode = "K2F";
+      amtEl.value = "100,000";
+      renderAll(false);
+    }
+  });
+  dirF2K.addEventListener("click", function() {
+    if (mode !== "F2K") {
+      mode = "F2K";
+      var c = getCur();
+      amtEl.value = (c.fPresets[1] || c.fPresets[0]).toLocaleString("en-US");
+      renderAll(false);
+    }
+  });
+  vatOff.addEventListener("click", function() { addVat = false; renderResult(); });
+  vatOn.addEventListener("click", function() { addVat = true; renderResult(); });
+  Array.prototype.forEach.call(tipChips.children, function(b) {
+    b.addEventListener("click", function() {
+      tipPct = Number(b.getAttribute("data-tip")) || 0;
+      renderResult();
+    });
+  });
+  clearBtn.addEventListener("click", function() { amtEl.value = ""; amtEl.focus(); renderResult(); });
+  amtEl.addEventListener("input", function() { renderResult(); });
+  rateInput.addEventListener("input", function() {
+    var val = parseFloat(rateInput.value);
+    if (val > 0) {
+      var c = getCur();
+      c.krwPerUnit = val;
+      rateNote.textContent = "✏️ Manual rate active (" + c.unit + " " + c.code + " = ₩" + val + ")";
+      renderResult();
+    }
+  });
+  syncBtn.addEventListener("click", function() {
+    CURS.forEach(function(c) { c.krwPerUnit = SNAPSHOT[c.code]; });
+    saveState();
+    setSnapshotStatus();
+    rateNote.textContent = "⚪ Offline snapshot reset: " + SNAPSHOT_LABEL + " · edit your currency's rate above anytime";
+    renderAll(true);
+  });
+  refreshBtn.addEventListener("click", function() { refreshRates(false); });
+
+  renderAll(true);
+  refreshRates(true);
+})();
+
+</script>
+<script>
+(function() {
+  "use strict";
+  var esc = window.KCP.esc;
+
+  var CAT_LABEL = { samgyetang: "Samgyetang", tteokbokki: "Tteokbokki", kimbap: "Kimbap", chicken: "Fried Chicken", noodles: "Noodles" };
+  var SPICE_LABEL = ["Not spicy", "Mild", "Medium", "Spicy"];
+  var SPICE_ICON = ["", "🌶️", "🌶️🌶️", "🌶️🌶️🌶️"];
+
+  /* 14 original single-dish shops + 1 bonus (Busan bibim dangmyeon). Data verified Dec 2026. */
+  var FOOD = [
+    {
+      en: "Korea Samgyetang", ko: "고려삼계탕", roman: "Goryeo Samgyetang",
+      city: "Seoul", cityKo: "서울", area: "Jung-gu · Seosomun (near City Hall)", addr: "서울 중구 서소문로 1",
+      cat: "samgyetang", since: 1960, approx: false, bonus: false,
+      menuEn: "Ginseng chicken soup — one dish only", menuKo: "삼계탕",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · ginseng · glutinous rice · jujube",
+      keywords: "samgyetang sam gye tang ginseng chicken soup 백숙 한식",
+      check: "Original since 1960 — signboard reads 「고려삼계탕」 and the menu is a single dish (samgyetang). No 'fusion' menu.",
+      lineTip: "Lunch peak 11:30–13:30. Try opening time or 14:30–17:00. Short-line backup: 토속촌삼계탕 (Jongno) or 백제삼계탕 (Myeongdong).",
+      order: "삼계탕 한 그릇 주세요", orderRoman: "Samgyetang han geureut juseyo", orderEn: "One samgyetang, please.",
+      mapQuery: "고려삼계탕 서울"
+    },
+    {
+      en: "Baekje Samgyetang", ko: "백제삼계탕", roman: "Baekje Samgyetang",
+      city: "Seoul", cityKo: "서울", area: "Jung-gu · Myeongdong", addr: "서울 중구 명동8길 8-11",
+      cat: "samgyetang", since: 1971, approx: false, bonus: false,
+      menuEn: "Ginseng chicken soup (black chicken option)", menuKo: "삼계탕 · 오골계삼계탕",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · ginseng · glutinous rice · jujube",
+      keywords: "samgyetang ginseng chicken soup 명동 myeongdong 백숙",
+      check: "Myeongdong is full of samgyetang copycats — look for 「백제삼계탕」 on Myeongdong 8-gil with the 'Since 1971' sign, not street touts with photo menus.",
+      lineTip: "Queue after 12:00. Go 10:30–11:30 or 15:00–17:00. Short-line backup: 고려삼계탕 (City Hall, 10 min walk).",
+      order: "삼계탕 하나 주세요", orderRoman: "Samgyetang hana juseyo", orderEn: "One samgyetang, please.",
+      mapQuery: "백제삼계탕 명동"
+    },
+    {
+      en: "Bae Jong-kwan Dongnae Samgyetang", ko: "배종관 동래삼계탕", roman: "Bae Jong-kwan Dongnae Samgyetang",
+      city: "Busan", cityKo: "부산", area: "Dongnae-gu · Oncheonjang", addr: "",
+      cat: "samgyetang", since: 1973, approx: false, bonus: false,
+      menuEn: "Dongnae-style ginseng chicken soup", menuKo: "삼계탕",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · ginseng · glutinous rice · jujube",
+      keywords: "samgyetang ginseng chicken soup 부산 동래 온천장",
+      check: "Busan original since 1973 — signboard reads 「배종관 동래삼계탕」. Don't confuse it with generic '동래삼계탕' shops nearby.",
+      lineTip: "Weekend lunch queue — go before 11:30 or after 14:00. A short walk from Oncheonjang Station.",
+      order: "삼계탕 한 그릇 주세요", orderRoman: "Samgyetang han geureut juseyo", orderEn: "One samgyetang, please.",
+      mapQuery: "배종관 동래삼계탕 부산"
+    },
+    {
+      en: "3-dae Samgye Jang-in", ko: "3대삼계장인", roman: "3-dae Samgye Jang-in (Three Generations)",
+      city: "Seoul", cityKo: "서울", area: "Seoul", addr: "",
+      cat: "samgyetang", since: 1973, approx: false, bonus: false,
+      menuEn: "Ginseng chicken soup", menuKo: "삼계탕",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · ginseng · glutinous rice · jujube",
+      keywords: "samgyetang ginseng chicken soup 백숙",
+      check: "Third-generation family shop since 1973 — look for the 「3대삼계장인」 sign; no set-menu upsell.",
+      lineTip: "Lunch peak 12:00–13:30 — go early or late afternoon.",
+      order: "삼계탕 하나 주세요", orderRoman: "Samgyetang hana juseyo", orderEn: "One samgyetang, please.",
+      mapQuery: "3대삼계장인 서울"
+    },
+    {
+      en: "Tosokchon Samgyetang", ko: "토속촌삼계탕", roman: "Tosokchon Samgyetang",
+      city: "Seoul", cityKo: "서울", area: "Jongno-gu · near Gyeongbokgung", addr: "서울 종로구 자하문로5길 5",
+      cat: "samgyetang", since: 1983, approx: false, bonus: false,
+      menuEn: "Ginseng chicken soup with black sesame & pumpkin seeds", menuKo: "삼계탕",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · ginseng · pumpkin seed · black sesame · glutinous rice · jujube",
+      keywords: "samgyetang ginseng chicken soup 경복궁 종로 백숙",
+      check: "Hanok building near Gyeongbokgung — signboard 「토속촌삼계탕」. Ignore touts calling 'samgyetang' from other shops along the alley.",
+      lineTip: "Famous tourist queue 11:30–15:00. Come at opening or 15:30–17:00. Short-line backup: 고려삼계탕 (City Hall).",
+      order: "삼계탕 한 그릇 주세요", orderRoman: "Samgyetang han geureut juseyo", orderEn: "One samgyetang, please.",
+      mapQuery: "토속촌삼계탕 서울"
+    },
+    {
+      en: "Mabongnim Tteokbokki", ko: "마복림 떡볶이", roman: "Mabongnim Tteokbokki",
+      city: "Seoul", cityKo: "서울", area: "Jung-gu · Sindang-dong Tteokbokki Town", addr: "",
+      cat: "tteokbokki", since: 1953, approx: false, bonus: false,
+      menuEn: "Original gochujang tteokbokki", menuKo: "원조 떡볶이",
+      spice: 2, meat: ["🐟 Fish sauce"], pork: "No pork",
+      allergens: "Wheat · soy · fish (anchovy stock) · egg (optional)",
+      keywords: "tteokbokki rice cake 떡볶이 신당동 분식",
+      check: "Sindang Tteokbokki Town is a row of look-alike stalls — the original is the one whose sign reads 「마복림」 with 'Since 1953' (the founder's name).",
+      lineTip: "Evening queue from 18:00 — go 15:00–17:00. Neighbouring stalls serve the same style; any seat is fine.",
+      order: "떡볶이 2인분 주세요", orderRoman: "Tteokbokki i-inbun juseyo", orderEn: "Two portions of tteokbokki, please.",
+      mapQuery: "마복림 떡볶이 신당동"
+    },
+    {
+      en: "Wonjo Halmeoni Gireum Tteokbokki", ko: "원조할머니 기름떡볶이", roman: "Wonjo Halmeoni Gireum Tteokbokki",
+      city: "Seoul", cityKo: "서울", area: "Jongno-gu · Tongin Market", addr: "",
+      cat: "tteokbokki", since: 1956, approx: false, bonus: false,
+      menuEn: "Pan-fried oil tteokbokki", menuKo: "기름떡볶이",
+      spice: 2, meat: ["🐟 Fish sauce"], pork: "No pork",
+      allergens: "Wheat · soy · fish",
+      keywords: "tteokbokki rice cake 떡볶이 통인시장 분식",
+      check: "Inside Tongin Market — sign 「원조할머니」 since 1956. The oil-fried style (not soup-style) is the original.",
+      lineTip: "Market lunch rush 12:00–13:30 — go after 14:00. Try the Tongin Market coin lunchbox (엽전 도시락) next door.",
+      order: "기름떡볶이 1인분 주세요", orderRoman: "Gireum-tteokbokki il-inbun juseyo", orderEn: "One portion of oil-fried tteokbokki, please.",
+      mapQuery: "원조할머니 기름떡볶이 통인시장"
+    },
+    {
+      en: "Monnyeo Gimbap (Mother & Daughter)", ko: "모녀김밥", roman: "Monnyeo Gimbap",
+      city: "Seoul", cityKo: "서울", area: "Jongno-gu · Gwangjang Market", addr: "",
+      cat: "kimbap", since: 1975, approx: false, bonus: false,
+      menuEn: "Classic kimbap (seaweed rice roll)", menuKo: "김밥",
+      spice: 0, meat: ["🥚 Egg", "🐟 Crab stick"], pork: "May contain ham",
+      allergens: "Wheat · soy · egg · crab (surimi) · sesame",
+      keywords: "kimbap gimbap seaweed rice roll 김밥 광장시장 분식",
+      check: "Gwangjang Market is packed with kimbap stalls — original 「모녀김밥」 has the since-1975 sign. Don't sit down at a stall that waves you in before you've seen the name.",
+      lineTip: "Lunch 12:00–14:00 is a crush — go 10:30 or 15:00–17:00. Takeaway kimbap is the fastest.",
+      order: "김밥 한 줄 주세요", orderRoman: "Gimbap han jul juseyo", orderEn: "One kimbap roll, please.",
+      mapQuery: "광장시장 모녀김밥"
+    },
+    {
+      en: "Jinsunja Egg-Roll Gimbap · Bongcheon Main", ko: "진순자계란말이김밥 봉천본점", roman: "Jinsunja Gyeranmari Gimbap",
+      city: "Seoul", cityKo: "서울", area: "Gwanak-gu · Bongcheon-dong", addr: "서울 관악구 청룡1길 19 (봉천동 894-2) · ☎ 02-883-1824",
+      cat: "kimbap", since: 1981, approx: true, bonus: false,
+      menuEn: "Egg-roll kimbap with pickled radish kimchi (jjangji)", menuKo: "짠지 계란말이김밥",
+      spice: 0, meat: ["🥚 Egg"], pork: "No pork",
+      allergens: "Egg · wheat · soy · sesame",
+      keywords: "kimbap gimbap egg roll 김밥 계란말이 봉천 관악구",
+      check: "Bongcheon main branch since ~1981 — sign 「진순자계란말이김밥 봉천본점」. TV: Comedy TV 《맛있는 녀석들》, SBS 《생활경제》, tvN 《세얼간이》.",
+      lineTip: "Small shop, lunch queue — go 10:30 or after 14:00, or grab takeaway kimbap.",
+      order: "계란말이김밥 한 줄 주세요", orderRoman: "Gyeran-mari gimbap han jul juseyo", orderEn: "One egg-roll kimbap, please.",
+      mapQuery: "진순자계란말이김밥 봉천본점"
+    },
+    {
+      en: "Myeongdong Yeongyang Center", ko: "명동영양센터", roman: "Myeongdong Yeongyang Center",
+      city: "Seoul", cityKo: "서울", area: "Jung-gu · Myeongdong", addr: "서울 중구 명동8길 22",
+      cat: "chicken", since: 1960, approx: false, bonus: false,
+      menuEn: "Old-school electric rotisserie whole chicken", menuKo: "옛날 전기구이 통닭",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · sesame (some brine)",
+      keywords: "chicken fried chicken whole chicken 통닭 명동 전기구이",
+      check: "Myeongdong has many '영양센터' look-alikes — the original is 「명동영양센터」 since 1960, the whole-chicken rotisserie on Myeongdong 8-gil.",
+      lineTip: "Dinner rush 18:00–20:00 — takeaway is quick. Short-line backup: 반포치킨 (Seocho) if you're south of the river.",
+      order: "옛날 통닭 한 마리 주세요", orderRoman: "Yet-nal tongdak han mari juseyo", orderEn: "One old-school whole chicken, please.",
+      mapQuery: "명동영양센터 서울"
+    },
+    {
+      en: "Geoin Tongdak", ko: "거인통닭", roman: "Geoin Tongdak",
+      city: "Busan", cityKo: "부산", area: "Busan", addr: "",
+      cat: "chicken", since: 1975, approx: false, bonus: false,
+      menuEn: "Classic fried whole chicken", menuKo: "후라이드 통닭",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · wheat · soy",
+      keywords: "chicken fried chicken whole chicken 통닭 부산 후라이드",
+      check: "Busan original since 1975 — sign 「거인통닭」. Ask for the plain fried chicken (후라이드), not a sauced variant.",
+      lineTip: "Evening takeaway rush 18:00–20:00 — call ahead or go 17:00. Short-line backup: 희망통닭 (Busan, since 1983).",
+      order: "통닭 한 마리 주세요", orderRoman: "Tongdak han mari juseyo", orderEn: "One whole fried chicken, please.",
+      mapQuery: "거인통닭 부산"
+    },
+    {
+      en: "Oneul Tongdak", ko: "오늘통닭", roman: "Oneul Tongdak",
+      city: "Seoul", cityKo: "서울", area: "Seoul", addr: "",
+      cat: "chicken", since: 1977, approx: false, bonus: false,
+      menuEn: "Classic fried whole chicken", menuKo: "통닭",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · wheat · soy",
+      keywords: "chicken fried chicken whole chicken 통닭 후라이드",
+      check: "Since 1977 — sign 「오늘통닭」. The old-school paper-box takeaway is how locals order.",
+      lineTip: "Dinner rush 18:00–20:00 — go 17:00 or after 20:30. Short-line backup: 반포치킨 (Seocho, since 1977).",
+      order: "통닭 한 마리 주세요", orderRoman: "Tongdak han mari juseyo", orderEn: "One whole fried chicken, please.",
+      mapQuery: "오늘통닭 서울"
+    },
+    {
+      en: "Banpo Chicken", ko: "반포치킨", roman: "Banpo Chicken",
+      city: "Seoul", cityKo: "서울", area: "Seocho-gu · Banpo", addr: "",
+      cat: "chicken", since: 1977, approx: false, bonus: false,
+      menuEn: "Old-school fried whole chicken", menuKo: "옛날 통닭",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · wheat · soy",
+      keywords: "chicken fried chicken whole chicken 통닭 반포 서초",
+      check: "Original since 1977 — sign 「반포치킨」. Don't mistake newer chicken-and-beer shops near Banpo for it.",
+      lineTip: "Evening queue 18:00–20:00 — call ahead for takeaway or go 17:00.",
+      order: "통닭 한 마리 주세요", orderRoman: "Tongdak han mari juseyo", orderEn: "One whole fried chicken, please.",
+      mapQuery: "반포치킨 서초구"
+    },
+    {
+      en: "Huimang Tongdak", ko: "희망통닭", roman: "Huimang Tongdak",
+      city: "Busan", cityKo: "부산", area: "Busan", addr: "",
+      cat: "chicken", since: 1983, approx: false, bonus: false,
+      menuEn: "Classic fried whole chicken", menuKo: "통닭",
+      spice: 0, meat: ["🍗 Chicken"], pork: "No pork",
+      allergens: "Chicken · wheat · soy",
+      keywords: "chicken fried chicken whole chicken 통닭 부산 후라이드",
+      check: "Busan classic since 1983 — sign 「희망통닭」.",
+      lineTip: "Dinner rush 18:00–20:00 — go 17:00 or order takeaway.",
+      order: "통닭 한 마리 주세요", orderRoman: "Tongdak han mari juseyo", orderEn: "One whole fried chicken, please.",
+      mapQuery: "희망통닭 부산"
+    },
+    {
+      en: "Wonjo Bibim Dangmyeon", ko: "원조 비빔당면", roman: "Wonjo Bibim Dangmyeon",
+      city: "Busan", cityKo: "부산", area: "Jung-gu · Nampo-dong", addr: "",
+      cat: "noodles", since: 1963, approx: false, bonus: true,
+      menuEn: "Spicy sweet glass-noodle bibim (street snack)", menuKo: "비빔당면",
+      spice: 2, meat: ["🐟 Fish sauce"], pork: "No pork",
+      allergens: "Sweet potato glass noodles · soy · fish · sesame · chili",
+      keywords: "noodles noodle dangmyeon glass noodle 비빔당면 남포동 분식",
+      check: "Nampo-dong snack street — original since 1963, sign 「원조 비빔당면」. Served in small paper cups; order 2–3.",
+      lineTip: "Street-stall pace — no real queue; drop by in the afternoon. Cash helps.",
+      order: "비빔당면 두 개 주세요", orderRoman: "Bibim dangmyeon du gae juseyo", orderEn: "Two cups of bibim glass noodles, please.",
+      mapQuery: "원조 비빔당면 남포동"
+    }
+  ];
+
+  var CHIPS = [
+    { key: "all", label: "All" },
+    { key: "cat:samgyetang", label: "Samgyetang" },
+    { key: "cat:tteokbokki", label: "Tteokbokki" },
+    { key: "cat:kimbap", label: "Kimbap" },
+    { key: "cat:chicken", label: "Fried Chicken" },
+    { key: "cat:noodles", label: "Noodles" },
+    { key: "city:Seoul", label: "Seoul" },
+    { key: "city:Busan", label: "Busan" }
+  ];
+
+  var state = { chip: "all", q: "" };
+  var searchEl = document.getElementById("foodSearch");
+  var chipsEl = document.getElementById("foodChips");
+  var listEl = document.getElementById("foodList");
+  var countEl = document.getElementById("foodCount");
+
+  function yearsBadge(f) {
+    var yrs = 2026 - f.since;
+    return (f.approx ? "Since ~" + f.since : "Since " + f.since) + " · " + (f.approx ? "~" : "") + yrs + " yrs";
+  }
+  function haystack(f) {
+    return [f.en, f.ko, f.roman, f.city, f.cityKo, f.area, f.addr, f.menuEn, f.menuKo, f.cat, CAT_LABEL[f.cat],
+      f.keywords, f.order, f.orderEn, f.orderEn.replace(/ /g, ""), String(f.since), f.allergens, f.meat.join(" "), f.pork]
+      .join(" ").toLowerCase();
+  }
+  function matchChip(f, key) {
+    if (key === "all") return true;
+    if (key.indexOf("cat:") === 0) return f.cat === key.slice(4);
+    if (key.indexOf("city:") === 0) return f.city === key.slice(5);
+    return true;
+  }
+  function matchQuery(f, q) {
+    if (!q) return true;
+    var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    var hay = haystack(f);
+    return terms.every(function(t) { return hay.indexOf(t) !== -1; });
+  }
+  function mapsLinks(f) {
+    var q = f.mapQuery || (f.ko + " " + f.city);
+    return {
+      naver: "https://map.naver.com/p/search/" + encodeURIComponent(q),
+      google: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q)
+    };
+  }
+  function cardHTML(f) {
+    var links = mapsLinks(f);
+    var tags = [];
+    tags.push('<span class="tag city-' + f.city.toLowerCase() + '">📍 ' + esc(f.city) + (f.area && f.area !== f.city ? " · " + esc(f.area) : "") + "</span>");
+    tags.push('<span class="tag cat">' + esc(CAT_LABEL[f.cat]) + "</span>");
+    tags.push('<span class="tag spice-' + f.spice + '">' + (f.spice === 0 ? "🌡️ " : SPICE_ICON[f.spice] + " ") + esc(SPICE_LABEL[f.spice]) + "</span>");
+    f.meat.forEach(function(m) { tags.push('<span class="tag">' + esc(m) + "</span>"); });
+    tags.push('<span class="tag ' + (f.pork === "No pork" ? "nopork" : "pork-ok") + '">' + (f.pork === "No pork" ? "🚫🐷 Pork-free" : "⚠️ " + esc(f.pork)) + "</span>");
+
+    var locBits = [];
+    if (f.addr) locBits.push(esc(f.addr));
+    locBits.push("🗺️ " + esc(f.area === f.city ? f.city : f.city + " · " + f.area));
+    return '' +
+      '<article class="spot" data-cat="' + esc(f.cat) + '" data-city="' + esc(f.city) + '">' +
+        '<div class="spot-top">' +
+          '<div>' +
+            '<div class="spot-name">' + esc(f.en) + '</div>' +
+            '<div class="spot-ko">' + esc(f.ko) + ' · ' + esc(f.roman) + '</div>' +
+          '</div>' +
+          '<div class="badge-since' + (f.bonus ? " bonus" : "") + '">' + (f.bonus ? "🎁 Bonus<br>" : "") + esc(yearsBadge(f)) + '</div>' +
+        '</div>' +
+        '<div class="tag-row">' + tags.join("") + '</div>' +
+        '<div class="menu-line"><b>🍽️ Signature:</b> ' + esc(f.menuEn) + ' <span style="color:var(--sub);font-weight:700;">(' + esc(f.menuKo) + ')</span></div>' +
+        '<div class="loc-line">📍 ' + (f.addr ? esc(f.addr) : esc(f.city) + " · " + esc(f.area)) + '</div>' +
+        '<div class="kv">' +
+          '<div><b>🔎 Original check:</b> ' + esc(f.check) + '</div>' +
+          '<div><b>⏱️ Short-line tip:</b> ' + esc(f.lineTip) + '</div>' +
+          '<div><b>⚠️ Allergy note:</b> ' + esc(f.allergens) + '</div>' +
+        '</div>' +
+        '<div class="order-box">' +
+          '<div class="order-row">' +
+            '<div><div class="order-ko">' + esc(f.order) + '</div>' +
+            '<div class="order-rom">' + esc(f.orderRoman) + '</div>' +
+            '<div class="order-en">' + esc(f.orderEn) + '</div></div>' +
+            '<button type="button" class="copy-btn" data-copy="' + esc(f.order) + '" aria-label="Copy Korean order phrase for ' + esc(f.en) + '">📋 Copy KR</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="map-row">' +
+          '<a class="map-btn naver" href="' + links.naver + '" target="_blank" rel="noopener">🟢 Naver Map</a>' +
+          '<a class="map-btn google" href="' + links.google + '" target="_blank" rel="noopener">🔵 Google Maps</a>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function renderChips() {
+    chipsEl.innerHTML = "";
+    CHIPS.forEach(function(c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (state.chip === c.key ? " on" : "");
+      b.textContent = c.label;
+      b.setAttribute("data-chip", c.key);
+      b.setAttribute("aria-pressed", state.chip === c.key ? "true" : "false");
+      b.addEventListener("click", function() {
+        state.chip = c.key;
+        renderChips();
+        renderList();
+      });
+      chipsEl.appendChild(b);
+    });
+  }
+
+  function renderList() {
+    var shown = FOOD.filter(function(f) { return matchChip(f, state.chip) && matchQuery(f, state.q); });
+    countEl.textContent = "Showing " + shown.length + " of " + FOOD.length + " spots" +
+      (state.q ? ' for "' + state.q + '"' : "") + (state.chip !== "all" ? " · filter: " + chipLabel(state.chip) : "");
+    if (!shown.length) {
+      listEl.innerHTML = '<div class="empty">No match 😕<br>Try "kimbap", "김밥", "samgyetang", "chicken", "seoul" or tap <b>All</b>.</div>';
+      return;
+    }
+    listEl.innerHTML = shown.map(cardHTML).join("");
+  }
+  function chipLabel(key) {
+    var c = CHIPS.find(function(x) { return x.key === key; });
+    return c ? c.label : key;
+  }
+
+  searchEl.addEventListener("input", function() {
+    state.q = searchEl.value.trim();
+    renderList();
+  });
+
+  renderChips();
+  renderList();
+})();
+
+</script>
+<script>
+(function() {
+  "use strict";
+  var esc = window.KCP.esc;
+
+  /* ---------- DIY ("Make It") cards ---------- */
+  var DIY = {
+    gochujang: { title: "DIY Gochujang (makes ~2 tbsp)", body: "① Ketchup 2 tbsp + Sriracha 1 tsp + soy sauce 1 tsp + sugar 1 tsp + minced garlic ½ tsp.<br>② Or: white miso 1 tbsp + chili powder / gochugaru 1 tsp + honey or corn syrup 1 tsp.<br>Rest 10 min. Keeps 1 week in the fridge." },
+    gochugaru: { title: "DIY Gochugaru (1 tbsp)", body: "Sweet paprika 1 tbsp + a pinch of cayenne (add chili flakes for heat). Milder colour — close enough for stews, salads and tteokbokki sauce." },
+    danmuji: { title: "Quick Danmuji (pickled radish)", body: "Daikon or cucumber sticks + 2 tbsp vinegar + 1 tbsp sugar + ½ tsp salt + 3 tbsp water → rest 20–30 min (overnight = more Korean). Dill pickle sticks straight from the jar also work." },
+    kimchi: { title: "Cheat Kimchi from Sauerkraut (70–75% match)", body: "1) Squeeze the sauerkraut VERY dry.<br>2) Fry 2–3 min on high heat to tame the sourness.<br>3) Add ½ packet Shin / Kimchi ramyun seasoning + ½ tsp minced garlic + a pinch of sugar + 1 tsp butter or oil. No extra soy or salt.<br><br>Quick fresh kimchi: salted cabbage + gochugaru + garlic + sugar + a splash of vinegar → 30 min." },
+    ricecakes: { title: "DIY Rice Cakes (Tteok, 300 g)", body: "Rice flour 1 cup + boiling water ~½ cup + a pinch of salt → knead into a smooth dough → roll into 1.5 cm logs and cut into 5 cm pieces.<br><br>No rice flour? Look for frozen or vacuum-packed garaetteok (Asian aisle). Last resort: chewy gnocchi (texture ~70%)." },
+    ramyeon: { title: "Swap Noodles — Spaghetti + Baking Soda", body: "Boil spaghetti 7–8 min in a big pot of water with ½–1 tsp baking soda → yellow, bouncy ramyeon / 중화면 texture. Fettuccine = flat noodle; frozen udon = thick chewy noodle.<br><br>More in 🍜 Noodle Rescue below." },
+    youngchicken: { title: "DIY Young Chicken & Ginseng", body: "No Cornish hen? 2 chicken thighs + 1 drumstick in the same pot. No ginseng? 1 ginseng tea bag, or 3–4 slices ginger + 1 tsp ginseng powder if you have it — or simply skip it; the soup still tastes right." },
+    silken: { title: "Silken Tofu — the one thing you can't skip", body: "Look for shelf-stable 'silken tofu' boxes — they sit unrefrigerated in most supermarkets.<br><br>Emergency: blend 200 g soft tofu with 2 tbsp water.<br>Firm tofu cannot replace it — the soft curds are the whole dish." },
+    stock: { title: "DIY Dashima & Anchovy Stock (700 ml)", body: "Water 700 ml + 1 piece kombu / kelp (5×5 cm) + 1 tsp dashi powder or a small handful of dried anchovies (or 2 dried shiitake) → simmer 10 min, strain.<br><br>No kelp? Water + ½ tsp fish sauce or 1 tsp soy sauce." },
+    fryingmix: { title: "DIY Korean Frying Mix (1 cup)", body: "All-purpose flour 1 cup + cornstarch 2 tbsp + baking powder 1 tsp + salt ½ tsp. Whisk well — keeps up to a month in a jar." },
+    chapaghetti: { title: "DIY Chapaghetti Base", body: "Any instant noodles + 1 tbsp black bean sauce (or hoisin 1 tbsp + soy 1 tsp + pinch of sugar). Fry the sauce 30 sec with onion before tossing the noodles in." },
+    bungeoppan: { title: "No Fish Pan? No problem", body: "An ordinary waffle iron, mini pancake pan or small skillet makes mini waffles / pancakes with the red-bean filling inside — same crisp shell, same soft centre." }
+  };
+
+  /* ---------- 15 popular dishes ---------- */
+  var RECIPES = [
+    {
+      id: "dalgona", en: "Dalgona", ko: "달고나 (뽑기)", short: "Dalgona", chipNote: "95%", tier: 1, matchBadge: "95% match",
+      tagline: "Only 2 pantry staples — the honeycomb candy from Squid Game. Ready in 10 min.",
+      warn: "Molten sugar is 150 °C+. Use a metal ladle and chopsticks, and keep kids away.",
+      ings: [
+        { en: "Sugar", ko: "설탕", qty: "2 tbsp", sub: null },
+        { en: "Baking soda", ko: "베이킹소다", qty: "¼ tsp", sub: null },
+        { en: "Water (optional)", ko: "물", qty: "1 tsp", sub: null }
+      ],
+      stepsA: [
+        "Put sugar (and the optional 1 tsp water) in a metal ladle or small pan over LOW heat.",
+        "Stir with chopsticks until it melts into an amber syrup (about 2–3 min).",
+        "Off the heat — add the baking soda and stir fast. It puffs up and turns golden.",
+        "Pour onto parchment (or oiled foil), flatten, cool 5–10 min, then crack out shapes with a cookie cutter."
+      ]
+    },
+    {
+      id: "toast", en: "Korean Street Toast", ko: "길거리 토스트 (이삭 스타일)", short: "Street Toast", chipNote: "95%", tier: 1, matchBadge: "95% match",
+      tagline: "Seoul street-cart breakfast sandwich: sweet cabbage-egg patty + toast.",
+      ings: [
+        { en: "White bread", ko: "식빵", qty: "2 slices", sub: null },
+        { en: "Eggs", ko: "달걀", qty: "2", sub: null },
+        { en: "Green cabbage, shredded", ko: "양배추", qty: "1 cup", sub: "Any cabbage or coleslaw mix" },
+        { en: "Carrot, finely shredded", ko: "당근", qty: "2 tbsp", sub: null },
+        { en: "Green onion", ko: "대파·쪽파", qty: "1 stalk", sub: "Any onion or scallion" },
+        { en: "Sugar", ko: "설탕", qty: "1 tsp", sub: null },
+        { en: "Butter", ko: "버터", qty: "1 tbsp", sub: null },
+        { en: "Ketchup + mayonnaise", ko: "케첩·마요네즈", qty: "1 tbsp each", sub: null },
+        { en: "Cheese slice (optional)", ko: "치즈", qty: "1 slice", sub: null }
+      ],
+      stepsA: [
+        "Beat the eggs with shredded cabbage, carrot, scallion, a pinch of salt and 1 tsp sugar.",
+        "Melt butter in a pan; pour in the egg mix and shape it into a rectangle the size of the bread.",
+        "Toast the bread on both sides and flip the egg patty; lay cheese on top.",
+        "Stack: toast + egg + ketchup + mayo + toast. Sprinkle a little extra sugar on top for the cart-style sweet finish."
+      ]
+    },
+    {
+      id: "corndog", en: "Korean Corn Dog", ko: "한국식 핫도그", short: "Corn Dog", chipNote: "95%", tier: 1, matchBadge: "95% match",
+      tagline: "Crispy outside, stretchy cheese inside — the modern Korean street snack.",
+      ings: [
+        { en: "Hot dog sausage or mozzarella stick", ko: "소시지·모차렐라", qty: "4", sub: null },
+        { en: "All-purpose flour", ko: "밀가루", qty: "1 cup", sub: null },
+        { en: "Baking powder", ko: "베이킹파우더", qty: "1 tsp", sub: null },
+        { en: "Sugar", ko: "설탕", qty: "1 tbsp", sub: null },
+        { en: "Salt", ko: "소금", qty: "½ tsp", sub: null },
+        { en: "Milk or water", ko: "우유·물", qty: "¾ cup", sub: null },
+        { en: "Egg", ko: "달걀", qty: "1", sub: null },
+        { en: "Panko breadcrumbs", ko: "빵가루", qty: "1 cup", sub: "Any dry breadcrumbs" },
+        { en: "Skewers + ketchup / mustard", ko: "꼬치·케첩·머스터드", qty: "as needed", sub: null }
+      ],
+      stepsA: [
+        "Whisk flour, baking powder, sugar, salt, egg and milk into a thick batter (like pancake batter).",
+        "Thread the sausage / mozzarella onto skewers and pat dry.",
+        "Roll in the batter, then coat in panko — roll again in batter + panko for the double-batter crunch.",
+        "Fry in 170 °C oil for 3–4 min until golden. Finish with sugar + ketchup / mustard."
+      ]
+    },
+    {
+      id: "ramyun", en: "Upgraded Ramyun / Carbonara Buldak", ko: "라면·매운 볶음면", short: "Upgraded Ramyun", chipNote: "95%", tier: 1, matchBadge: "95% match",
+      tagline: "Creamy, spicy upgraded instant noodles in 10 minutes — the 'ramyeon meokgo gallae?' bowl.",
+      ings: [
+        { en: "Instant ramyun (keep the soup packet)", ko: "라면", qty: "1 pack", sub: "Any instant ramen you have", diy: "ramyeon" },
+        { en: "Egg yolk", ko: "노른자", qty: "1", sub: null },
+        { en: "Mayonnaise", ko: "마요네즈", qty: "1 tbsp", sub: null },
+        { en: "Cheese slice", ko: "슬라이스 치즈", qty: "1", sub: null },
+        { en: "Milk", ko: "우유", qty: "2–3 tbsp", sub: null },
+        { en: "Garlic", ko: "마늘", qty: "2 cloves", sub: null },
+        { en: "Butter or oil", ko: "버터·식용유", qty: "1 tbsp", sub: null },
+        { en: "Chili oil or gochugaru (optional)", ko: "고추기름·고추가루", qty: "to taste", sub: null, diy: "gochugaru" }
+      ],
+      stepsA: [
+        "Boil the noodles 3–4 min (slightly under); save ½ cup of noodle water.",
+        "Sauce: mix egg yolk, mayo, cheese, milk, HALF the ramyun packet and black pepper.",
+        "Sauté garlic in butter; add the noodles + 2–3 tbsp noodle water.",
+        "Off the heat, stir in the creamy mix until glossy. Too hot and the egg will curdle."
+      ]
+    },
+    {
+      id: "kimbap", en: "Tuna Mayo & Egg Kimbap", ko: "참치마요·계란 김밥", short: "Tuna Mayo Kimbap", chipNote: "95%", tier: 1, matchBadge: "95% match",
+      tagline: "Fridge-friendly kimbap — the pickled radish swaps to plain pickle with no loss.",
+      ings: [
+        { en: "Gim (dried seaweed sheets)", ko: "김", qty: "3–4 sheets", sub: "Sushi nori from any supermarket" },
+        { en: "Short-grain rice + sesame oil + salt", ko: "밥·참기름·소금", qty: "2 cups cooked", sub: null },
+        { en: "Canned tuna", ko: "참치캔", qty: "1", sub: null },
+        { en: "Mayonnaise", ko: "마요네즈", qty: "2 tbsp", sub: null },
+        { en: "Eggs (omelette)", ko: "계란말이", qty: "3", sub: null },
+        { en: "Carrot, cucumber, spinach", ko: "당근·오이·시금치", qty: "1 cup total", sub: null },
+        { en: "Pickled radish (danmuji)", ko: "단무지", qty: "6 sticks", sub: "Dill pickle or cucumber pickle, cut into sticks", diy: "danmuji" },
+        { en: "Sesame seeds", ko: "통깨", qty: "1 tsp", sub: null }
+      ],
+      stepsA: [
+        "Season the warm rice with 2–3 tbsp sesame oil and ½ tsp salt.",
+        "Omelette into strips; stir-fry carrot and spinach with a pinch of salt; slice the pickle into sticks.",
+        "Mix the drained tuna with 1 tbsp mayo.",
+        "Roll: gim → rice (leave 2 cm at the far end) → fillings in a line → tight roll. Brush with sesame oil and slice."
+      ]
+    },
+    {
+      id: "yangnyeom", en: "Yangnyeom Fried Chicken", ko: "양념치킨", short: "Yangnyeom Chicken", chipNote: "75–85%", tier: 2, matchBadge: "75–85% match",
+      tagline: "Sweet-spicy Korean fried chicken glaze — double-fried and tossed hot.",
+      ings: [
+        { en: "Chicken wings / drumettes", ko: "닭날개·닭다리", qty: "600 g", sub: null },
+        { en: "Potato starch or cornstarch", ko: "감자전분·옥수수전분", qty: "½ cup", sub: "Cornstarch or plain flour" },
+        { en: "Gochujang", ko: "고추장", qty: "2 tbsp", sub: "Ketchup 2 tbsp + Sriracha 1 tsp + soy 1 tsp + sugar 1 tsp + garlic ½ tsp", diy: "gochujang" },
+        { en: "Gochugaru", ko: "고추가루", qty: "1 tsp", sub: "Sweet paprika 1 tsp + a pinch of cayenne", diy: "gochugaru" },
+        { en: "Ketchup", ko: "케첩", qty: "3 tbsp", sub: null },
+        { en: "Sugar", ko: "설탕", qty: "2 tbsp", sub: null },
+        { en: "Corn syrup or honey", ko: "물엿·꿀", qty: "2 tbsp", sub: "Honey or maple syrup" },
+        { en: "Soy sauce", ko: "간장", qty: "1 tbsp", sub: null },
+        { en: "Garlic, minced", ko: "마늘", qty: "4 cloves", sub: null },
+        { en: "Vinegar", ko: "식초", qty: "1 tsp", sub: null },
+        { en: "Sesame seeds", ko: "깨", qty: "1 tsp", sub: null }
+      ],
+      stepsA: [
+        "Salt and pepper the chicken; coat in starch; rest 10 min.",
+        "Double-fry at 170 °C: 6–7 min, rest 5 min, then 2–3 min more until crisp.",
+        "Simmer the sauce ingredients 2–3 min until thick and bubbling.",
+        "Toss the hot chicken in the sauce off the heat; finish with sesame seeds."
+      ],
+      stepsS: [
+        "Salt and pepper the chicken; coat in cornstarch; rest 10 min.",
+        "Double-fry at 170 °C: 6–7 min, rest 5 min, then 2–3 min more until crisp.",
+        "Sauce (no gochujang): ketchup 3 tbsp + Sriracha 2 tsp + soy 1 tbsp + sugar 2 tbsp + honey 2 tbsp + garlic + vinegar + paprika-cayenne. Simmer 2–3 min.",
+        "Toss the hot chicken in the sauce off the heat; finish with sesame seeds."
+      ]
+    },
+    {
+      id: "tteokbokki", en: "Tteokbokki", ko: "떡볶이", short: "Tteokbokki", chipNote: "75–85%", tier: 2, matchBadge: "75–85% match",
+      tagline: "The national street snack — chewy rice cakes in a sweet-spicy gochujang sauce.",
+      ings: [
+        { en: "Rice cakes (garaetteok)", ko: "떡", qty: "300 g", sub: "Frozen or vacuum-packed rice cakes (Asian aisle) — or chewy gnocchi as a last resort (70%)", diy: "ricecakes" },
+        { en: "Gochujang", ko: "고추장", qty: "2 tbsp", sub: "Ketchup 2 tbsp + Sriracha 1 tsp + soy 1 tsp + sugar 1 tsp + garlic ½ tsp", diy: "gochujang" },
+        { en: "Gochugaru", ko: "고추가루", qty: "1 tbsp", sub: "Sweet paprika 1 tbsp + a pinch of cayenne", diy: "gochugaru" },
+        { en: "Anchovy-kelp stock", ko: "멸치·다시마 육수", qty: "500 ml", sub: "Water + ½ tsp fish sauce or 1 tsp dashi powder", diy: "stock" },
+        { en: "Fish cakes", ko: "어묵", qty: "100 g", sub: "Fish balls or surimi sticks, sliced" },
+        { en: "Green onion + cabbage", ko: "대파·양배추", qty: "1 cup", sub: null },
+        { en: "Boiled egg (optional)", ko: "삶은 달걀", qty: "1", sub: null },
+        { en: "Sugar", ko: "설탕", qty: "1 tbsp", sub: null },
+        { en: "Garlic", ko: "마늘", qty: "2 cloves", sub: null }
+      ],
+      stepsA: [
+        "Simmer 500 ml water with a small handful of dried anchovies and a 5×5 cm kombu for 10 min; strain.",
+        "Stir in gochujang, gochugaru, sugar and garlic until dissolved; bring to a boil.",
+        "Add rice cakes and fish cakes; simmer 8–10 min, stirring, until the sauce is thick and glossy.",
+        "Add green onion and egg in the last minute."
+      ],
+      stepsS: [
+        "Bring 500 ml water + ½ tsp fish sauce (or 1 tsp dashi powder) to a simmer.",
+        "Stir in ketchup + Sriracha + soy + sugar + paprika-cayenne + garlic until dissolved.",
+        "Add rice cakes and fish cakes; simmer 8–10 min, stirring, until thick and glossy.",
+        "Add green onion and egg in the last minute."
+      ]
+    },
+    {
+      id: "samgyetang", en: "Samgyetang-style Chicken Soup", ko: "삼계탕 느낌 보양식", short: "Samgyetang Soup", chipNote: "75–85%", tier: 2, matchBadge: "75–85% match",
+      tagline: "A hot-day stamina soup — a small chicken stuffed with rice, garlic and ginger.",
+      ings: [
+        { en: "Whole young chicken (Cornish hen) & ginseng", ko: "영계·인삼", qty: "1 small hen", sub: "Cornish hen or 2 chicken thighs + 1 drumstick (any supermarket); ginseng: 1 ginseng tea bag or ½ tsp ginger", diy: "youngchicken" },
+        { en: "Glutinous / short-grain rice", ko: "찹쌀·쌀", qty: "⅓ cup", sub: null },
+        { en: "Whole garlic", ko: "통마늘", qty: "8–10 cloves", sub: null },
+        { en: "Ginger", ko: "생강", qty: "3 slices", sub: null },
+        { en: "Jujube (red dates)", ko: "대추", qty: "3–4", sub: "Dried dates or 2 tsp goji berries (optional)" },
+        { en: "Scallion + salt + black pepper", ko: "대파·소금·후추", qty: "to finish", sub: null }
+      ],
+      stepsA: [
+        "Rinse and soak the rice for 30 min. Stuff the hen with rice, garlic and jujube (or put everything in the pot).",
+        "Cover with water, add garlic and ginger; boil 10 min, then simmer 50–60 min.",
+        "Season with salt and pepper only at the table — it keeps the broth clear.",
+        "Serve with rice and a little kimchi on the side."
+      ],
+      stepsS: [
+        "Soak ⅓ cup rice 30 min. Put the chicken, rice, garlic, ginger and dates in a pot and cover with water.",
+        "Boil 10 min, then simmer 45–60 min until the meat falls off the bone.",
+        "No ginseng needed — a ginseng tea bag (or extra ginger) gives the aroma.",
+        "Salt and pepper only at the table."
+      ]
+    },
+    {
+      id: "jjapaguri", en: "Jjapaguri / Ram-Don", ko: "짜파구리", short: "Jjapaguri", chipNote: "75–85%", tier: 2, matchBadge: "75–85% match",
+      tagline: "The Parasite (기생충) noodle mash-up: black-bean noodles + spicy seafood noodles + steak.",
+      ings: [
+        { en: "Chapaghetti (black bean noodles)", ko: "짜파게티", qty: "1 pack", sub: "Any instant noodles + 1 tbsp black bean sauce (hoisin 1 tbsp + soy 1 tsp + pinch sugar)", diy: "chapaghetti" },
+        { en: "Neoguri (spicy seafood udon)", ko: "너구리", qty: "1 pack", sub: "Any spicy instant noodle" },
+        { en: "Beef chuck eye steak", ko: "채끝살", qty: "100 g", sub: "Any steak, sirloin or ground beef" },
+        { en: "Cornstarch + oil (beef coating)", ko: "전분·식용유", qty: "1 tsp + 1 tbsp", sub: null },
+        { en: "Onion", ko: "양파", qty: "½", sub: null }
+      ],
+      stepsA: [
+        "Cube the beef, coat with a pinch of cornstarch; sear in a hot pan 2 min and set aside.",
+        "Boil both noodles 3–4 min; save a cup of water; drain.",
+        "In the pan, fry the onion, add both noodles + both seasoning packets + 3–4 tbsp water; toss 1 min.",
+        "Return the beef on top (the movie serves the beef as a rich topping)."
+      ],
+      stepsS: [
+        "Cube the beef; sear in a hot pan and set aside.",
+        "Boil any two instant noodles 3–4 min; save a cup of water; drain.",
+        "Fry onion, add noodles + seasonings + 1 tbsp black bean sauce (hoisin + soy + sugar) + 3–4 tbsp water; toss 1 min.",
+        "Top with the beef."
+      ]
+    },
+    {
+      id: "pajeon", en: "Pajeon / Scallion Pancake", ko: "파전", short: "Pajeon", chipNote: "75–85%", tier: 2, matchBadge: "75–85% match",
+      tagline: "Rainy-day Korean pancake — crisp edges, scallions, and a vinegar-soy dip.",
+      ings: [
+        { en: "Scallions / green onions", ko: "대파·쪽파", qty: "1 big bunch", sub: null },
+        { en: "Korean frying mix (buchim garu)", ko: "부침가루", qty: "1 cup", sub: "1 cup flour + 2 tbsp cornstarch + 1 tsp baking powder + ½ tsp salt", diy: "fryingmix" },
+        { en: "Ice-cold water", ko: "얼음물", qty: "1 cup", sub: null },
+        { en: "Egg", ko: "달걀", qty: "1", sub: null },
+        { en: "Seafood or kimchi (optional)", ko: "오징어·새우·김치", qty: "1 cup", sub: null },
+        { en: "Dipping: soy + vinegar + gochugaru", ko: "간장·식초·고추가루", qty: "2 tbsp + 1 tbsp + ½ tsp", sub: null, diy: "gochugaru" }
+      ],
+      stepsA: [
+        "Cut the scallions into 5 cm lengths. Lightly mix frying mix + ice water + egg (lumps are fine).",
+        "Lay scallions in the oiled pan and pour the batter over them for a lacy edge (or mix them into the batter).",
+        "Pan-fry in generous oil on medium-high heat 4–5 min per side, pressing flat; crisp both sides.",
+        "Serve right away with the dipping sauce."
+      ]
+    },
+    {
+      id: "oimuchim", en: "Cucumber Salad / Oi-Muchim", ko: "오이무침", short: "Oi-Muchim", chipNote: "75–85%", tier: 2, matchBadge: "75–85% match",
+      tagline: "Crunchy 10-minute banchan — garlic, vinegar, gochugaru.",
+      ings: [
+        { en: "Cucumber", ko: "오이", qty: "2", sub: null },
+        { en: "Gochugaru", ko: "고추가루", qty: "1 tbsp", sub: "Sweet paprika 1 tbsp + a pinch of cayenne", diy: "gochugaru" },
+        { en: "Gochujang (optional)", ko: "고추장", qty: "½ tsp", sub: "Ketchup 1 tsp + Sriracha ½ tsp + soy ½ tsp + sugar ½ tsp + garlic ¼ tsp", diy: "gochujang" },
+        { en: "Garlic", ko: "마늘", qty: "2 cloves", sub: null },
+        { en: "Sugar", ko: "설탕", qty: "1 tsp", sub: null },
+        { en: "Vinegar", ko: "식초", qty: "1 tbsp", sub: null },
+        { en: "Sesame oil", ko: "참기름", qty: "1 tsp", sub: null },
+        { en: "Sesame seeds", ko: "통깨", qty: "1 tsp", sub: null },
+        { en: "Salt", ko: "소금", qty: "½ tsp", sub: null }
+      ],
+      stepsA: [
+        "Smack the cucumbers, cut into bite-sized pieces, salt 10 min and drain (keeps them crunchy).",
+        "Mix gochugaru, gochujang, garlic, sugar, vinegar and sesame oil into a paste.",
+        "Toss the cucumber in the sauce; finish with sesame seeds. Ready in 10 minutes."
+      ]
+    },
+    {
+      id: "eomuktang", en: "Fish Cake Soup-style Broth", ko: "어묵탕 스타일 국물", short: "Fish Cake Soup", chipNote: "75–85%", tier: 2, matchBadge: "75–85% match",
+      tagline: "A winter street-stall cup of hot fish-cake soup — light, savory, warming.",
+      ings: [
+        { en: "Korean fish cakes", ko: "어묵", qty: "200 g", sub: "Fish balls / surimi / any firm fish cake" },
+        { en: "Dashima & anchovy stock", ko: "다시마·멸치육수", qty: "700 ml", sub: "Water + 1 tsp dashi powder or ½ tsp fish sauce", diy: "stock" },
+        { en: "Radish, sliced (optional)", ko: "무", qty: "½ cup", sub: null },
+        { en: "Soy sauce", ko: "간장", qty: "1 tbsp", sub: null },
+        { en: "Garlic", ko: "마늘", qty: "1 clove", sub: null },
+        { en: "Green onion + chili", ko: "대파·고추", qty: "to finish", sub: null }
+      ],
+      stepsA: [
+        "Simmer the stock with radish 10 min; remove the kelp.",
+        "Add the fish cakes (cut into sticks or on skewers) and simmer 5 min.",
+        "Season with soy sauce, garlic and pepper.",
+        "Top with scallion and sliced chili."
+      ]
+    },
+    {
+      id: "sundubu", en: "Sundubu-jjigae", ko: "순두부찌개", short: "Sundubu-jjigae", chipNote: "★ core: silken tofu", tier: 3, matchBadge: "★ Core ingredient",
+      tagline: "Soft-curd tofu stew — bubbling, spicy, with an egg cracked in at the end.",
+      core: "The one thing you can't skip: silken tofu (실큰 두부). Firm tofu will not give the same soft curds — look for shelf-stable silken tofu boxes in any supermarket.",
+      ings: [
+        { en: "Silken tofu", ko: "순두부", qty: "1 pack", sub: "Silken tofu (shelf-stable box) — essential, no real swap", diy: "silken", must: true },
+        { en: "Gochugaru", ko: "고추가루", qty: "1 tbsp", sub: "Sweet paprika 1 tbsp + a pinch of cayenne", diy: "gochugaru" },
+        { en: "Gochujang", ko: "고추장", qty: "½ tbsp", sub: "Ketchup 1 tbsp + Sriracha ½ tsp + soy ½ tsp + sugar ½ tsp + garlic ¼ tsp", diy: "gochujang" },
+        { en: "Garlic + onion + zucchini", ko: "마늘·양파·애호박", qty: "1 cup", sub: null },
+        { en: "Egg", ko: "달걀", qty: "1", sub: null },
+        { en: "Anchovy-kelp stock", ko: "멸치·다시마 육수", qty: "400 ml", sub: "Water + ½ tsp fish sauce or 1 tsp dashi powder", diy: "stock" },
+        { en: "Soy sauce", ko: "간장", qty: "1 tsp", sub: null },
+        { en: "Sesame oil + pork / beef (optional)", ko: "참기름·돼지고기", qty: "1 tsp + 50 g", sub: null }
+      ],
+      stepsA: [
+        "Fry garlic + gochugaru + gochujang in sesame oil for 30 sec.",
+        "Add stock, onion and zucchini; bring to a boil.",
+        "Spoon in the silken tofu in big chunks; simmer 3 min — don't stir much.",
+        "Crack in the egg, cover 1 min; season with soy sauce."
+      ]
+    },
+    {
+      id: "kimchifriedrice", en: "Kimchi Fried Rice", ko: "김치볶음밥", short: "Kimchi Fried Rice", chipNote: "70–75% sub", tier: 3, matchBadge: "70–75% (swap)",
+      tagline: "The leftover-rice classic — with a sauerkraut + ramyun-packet trick if kimchi is far away.",
+      core: "Core ingredient: kimchi. No kimchi? Squeeze-and-fry sauerkraut + ½ ramyun seasoning packet gets you 70–75% of the way — tap DIY.",
+      ings: [
+        { en: "Kimchi", ko: "김치", qty: "1 cup", sub: "Sauerkraut 1 cup (squeezed dry) + ½ ramyun seasoning packet + garlic + pinch sugar + butter — 70–75% match", diy: "kimchi", must: true },
+        { en: "Cooked rice", ko: "밥", qty: "2 cups", sub: null },
+        { en: "Ramyun seasoning packet (for the swap only)", ko: "라면스프", qty: "½ packet", sub: null },
+        { en: "Gochujang", ko: "고추장", qty: "½ tbsp", sub: "Ketchup 1 tbsp + Sriracha ½ tsp + soy ½ tsp + sugar ½ tsp", diy: "gochujang" },
+        { en: "Bacon / spam / pork (optional)", ko: "베이컨·스팸", qty: "100 g", sub: null },
+        { en: "Onion", ko: "양파", qty: "½", sub: null },
+        { en: "Eggs (fried)", ko: "달걀", qty: "2", sub: null },
+        { en: "Sesame oil + gim", ko: "참기름·김", qty: "1 tsp + 1 sheet", sub: null }
+      ],
+      stepsA: [
+        "Fry the kimchi 3–4 min until slightly caramelised; add bacon / onion.",
+        "Add rice; break it up; add gochujang + 1 tsp sesame oil.",
+        "Substitute version: fry dry-squeezed sauerkraut 2–3 min on high heat, add ½ ramyun seasoning packet + garlic + pinch sugar + butter, then the rice.",
+        "Top with a fried egg and shredded gim."
+      ]
+    },
+    {
+      id: "bungeoppang", en: "Bungeoppang", ko: "붕어빵", short: "Bungeoppang", chipNote: "waffle-pan swap", tier: 3, matchBadge: "Waffle-pan swap",
+      tagline: "Winter's fish-shaped red-bean waffle — a fish pan is nice, a waffle iron works.",
+      core: "No fish-shaped pan? An ordinary waffle iron or mini pancake pan gives the same crisp shell and soft red-bean centre.",
+      ings: [
+        { en: "Fish-shaped waffle pan", ko: "붕어빵 틀", qty: "1", sub: "Ordinary waffle iron / small skillet — mini waffles work", diy: "bungeoppan", must: true },
+        { en: "Pancake mix", ko: "팬케익믹스", qty: "1 cup", sub: "Any pancake mix (flour + baking powder + milk + egg + sugar)" },
+        { en: "Milk + egg", ko: "우유·달걀", qty: "¾ cup + 1", sub: null },
+        { en: "Sweet red bean paste", ko: "팥앙금", qty: "1 cup", sub: "Sweet red bean, chocolate spread, custard or Nutella" },
+        { en: "Butter / oil spray", ko: "버터·기름", qty: "as needed", sub: null }
+      ],
+      stepsA: [
+        "Mix the batter like pancake batter; heat and grease the iron.",
+        "Pour ⅓ of the batter → add a spoon of red bean → cover with batter.",
+        "Flip often 3–5 min until golden and crisp. Best hot off the iron."
+      ]
+    }
+  ];
+  var BY_ID = {};
+  RECIPES.forEach(function(r) { BY_ID[r.id] = r; });
+
+  var state = { id: RECIPES[0].id, q: "", mode: "auth" };
+
+  var recSearch = document.getElementById("recSearch");
+  var recChips = document.getElementById("recChips");
+  var recipeCard = document.getElementById("recipeCard");
+  var modeAuth = document.getElementById("modeAuth");
+  var modeSub = document.getElementById("modeSub");
+  var modeNote = document.getElementById("modeNote");
+
+  function hay(r) {
+    var parts = [r.en, r.ko, r.short, r.tagline, r.matchBadge];
+    r.ings.forEach(function(i) { parts.push(i.en, i.ko, i.sub || ""); });
+    return parts.join(" ").toLowerCase();
+  }
+  function matcher(r, q) {
+    if (!q) return true;
+    var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    var h = hay(r);
+    return terms.every(function(t) { return h.indexOf(t) !== -1; });
+  }
+  function visibleList() { return RECIPES.filter(function(r) { return matcher(r, state.q); }); }
+
+  function renderChips() {
+    var list = visibleList();
+    recChips.innerHTML = "";
+    if (!list.length) {
+      recChips.innerHTML = '<div style="font-size:12.5px;color:var(--sub);padding:4px 2px;">No dish matches "' + esc(state.q) + '". Try: tteokbokki · 김밥 · ramyeon · kimchi.</div>';
+      return;
+    }
+    list.forEach(function(r) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "mchip t" + r.tier + (state.id === r.id ? " active" : "");
+      b.setAttribute("data-id", r.id);
+      b.setAttribute("aria-pressed", state.id === r.id ? "true" : "false");
+      b.innerHTML = esc(r.short) + "<small>" + esc(r.chipNote) + "</small>";
+      b.addEventListener("click", function() {
+        state.id = r.id;
+        renderChips();
+        renderCard();
+        var card = document.querySelector(".recipe-card");
+        if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      recChips.appendChild(b);
+    });
+  }
+
+  function renderNote() {
+    if (state.mode === "auth") {
+      modeNote.textContent = "Authentic 정통: the original ingredient list. Tap 🛠 DIY / Make It on any hard-to-find item to make it yourself.";
+      modeAuth.classList.add("active"); modeAuth.setAttribute("aria-pressed", "true");
+      modeSub.classList.remove("active"); modeSub.setAttribute("aria-pressed", "false");
+    } else {
+      modeNote.textContent = "No Asian Mart 대체: Asian-only staples are swapped for everyday supermarket items (75–85% close). Items with no swap are already in any supermarket.";
+      modeSub.classList.add("active"); modeSub.setAttribute("aria-pressed", "true");
+      modeAuth.classList.remove("active"); modeAuth.setAttribute("aria-pressed", "false");
+    }
+  }
+
+  function ingBlockHTML(r, ing, i) {
+    var subMode = state.mode === "sub";
+    var hasSub = !!ing.sub;
+    var mainName, extra;
+    if (!subMode) {
+      mainName = esc(ing.en) + ' <span class="ing-ko">' + esc(ing.ko) + '</span>';
+      extra = '<div class="ing-qty">' + esc(ing.qty) + "</div>";
+    } else if (hasSub) {
+      mainName = esc(ing.sub) + ' <span class="ing-ko">' + esc(ing.ko) + '</span>';
+      extra = '<div class="ing-qty">instead of authentic: ' + esc(ing.en) + " · " + esc(ing.qty) + "</div>";
+    } else {
+      mainName = esc(ing.en) + ' <span class="ing-ko">' + esc(ing.ko) + '</span>';
+      extra = '<div class="ing-qty">' + esc(ing.qty) + " · same in any supermarket</div>";
+    }
+    var diyBtn = "", diyCard = "";
+    if (ing.diy && DIY[ing.diy]) {
+      var d = DIY[ing.diy];
+      diyBtn = '<button type="button" class="diy-btn" data-diy="' + i + '" aria-expanded="false">🛠 DIY / Make It</button>';
+      diyCard = '<div class="diy-card" id="diy-' + i + '" hidden><h4>🛠 ' + esc(d.title) + "</h4>" + d.body + "</div>";
+    }
+    return '<div class="ing-block">' +
+      '<div class="ing"><div class="ing-main">' +
+        '<div class="ing-name">' + mainName + "</div>" + extra +
+      "</div>" + diyBtn + "</div>" + diyCard +
+      "</div>";
+  }
+
+  function renderCard() {
+    var r = BY_ID[state.id] || RECIPES[0];
+    var subMode = state.mode === "sub";
+    var steps = (subMode && r.stepsS) ? r.stepsS : r.stepsA;
+    var ingsHTML = r.ings.map(function(ing, i) { return ingBlockHTML(r, ing, i); }).join("");
+    var html = '<article class="card recipe-card" data-id="' + r.id + '">' +
+      '<div class="rh"><div><h3 class="r-title">' + esc(r.en) + '<span class="r-ko">' + esc(r.ko) + "</span></h3></div>" +
+      '<span class="match-badge t' + r.tier + '">' + esc(r.matchBadge) + "</span></div>" +
+      '<p class="r-tag">' + esc(r.tagline) + "</p>" +
+      (r.warn ? '<div class="r-warn">⚠️ ' + esc(r.warn) + "</div>" : "") +
+      (r.core ? '<div class="r-core">💡 ' + esc(r.core) + "</div>" : "") +
+      '<div class="blk-title">🧺 Ingredients <span>' + (subMode ? "No Asian Mart 대체 mode" : "Authentic 정통 mode") + "</span></div>" +
+      '<div class="ing-list">' + ingsHTML + "</div>" +
+      '<div class="blk-title">👩‍🍳 How to make <span>' + (subMode && r.stepsS ? "substitute version" : (subMode ? "original method · use the swapped items above" : "original version")) + "</span></div>" +
+      '<ol class="steps">' + steps.map(function(s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" +
+      "</article>";
+    recipeCard.innerHTML = html;
+  }
+
+  recipeCard.addEventListener("click", function(ev) {
+    var btn = ev.target.closest ? ev.target.closest(".diy-btn") : null;
+    if (!btn) return;
+    var box = document.getElementById("diy-" + btn.getAttribute("data-diy"));
+    if (!box) return;
+    var open = !box.hidden;
+    box.hidden = open;
+    btn.classList.toggle("open", !open);
+    btn.setAttribute("aria-expanded", (!open) ? "true" : "false");
+    btn.textContent = open ? "🛠 DIY / Make It" : "🛠 Hide DIY";
+  });
+
+  modeAuth.addEventListener("click", function() { if (state.mode !== "auth") { state.mode = "auth"; renderNote(); renderCard(); } });
+  modeSub.addEventListener("click", function() { if (state.mode !== "sub") { state.mode = "sub"; renderNote(); renderCard(); } });
+
+  recSearch.addEventListener("input", function() {
+    state.q = recSearch.value.trim();
+    var list = visibleList();
+    if (list.length && !list.some(function(r) { return r.id === state.id; })) state.id = list[0].id;
+    renderChips();
+    renderCard();
+  });
+
+  /* Noodle rescue segmented control */
+  var seg = document.getElementById("noodleSeg");
+  seg.addEventListener("click", function(ev) {
+    var b = ev.target.closest ? ev.target.closest(".seg-btn") : null;
+    if (!b) return;
+    var step = b.getAttribute("data-step");
+    Array.prototype.forEach.call(seg.children, function(x) {
+      x.classList.toggle("active", x === b);
+    });
+    [0, 1, 2].forEach(function(i) {
+      var p = document.getElementById("noodleP" + i);
+      if (p) p.classList.toggle("active", String(i) === step);
+    });
+  });
+
+  renderNote();
+  renderChips();
+  renderCard();
+})();
+
+</script>
+</body>
+</html>

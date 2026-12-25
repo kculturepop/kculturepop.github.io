@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="K-Culture Pop Korea Helper — free browser tools with live FX / KRW rates, K-Food Finder, and K-Recipe Helper.">
+<title>K-Culture Pop · Korea Helper</title>
+<style>
+  :root {
+    --bg: #f3f6f7;
+    --card: #ffffff;
+    --ink: #10202b;
+    --sub: #5c707d;
+    --line: #d8e2e6;
+    --accent: #0f766e;
+    --accent-soft: #e6f5f3;
+    --coral: #e25c35;
+    --coral-soft: #fdeee8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    padding: 28px 16px 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+
+  header { padding: 4px 2px 18px; }
+  .brand {
+    display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.4px;
+    color: var(--accent); background: var(--accent-soft); border: 1px solid #b8e0da;
+    border-radius: 999px; padding: 4px 10px; margin-bottom: 10px;
+  }
+  h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.5px; font-weight: 800; }
+  header p { margin: 0; font-size: 14px; color: var(--sub); }
+
+  .cards { display: grid; gap: 14px; margin: 6px 0 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 18px 16px 16px; box-shadow: 0 1px 2px rgba(16, 32, 43, 0.04);
+  }
+  .card .tag {
+    display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.3px;
+    border-radius: 999px; padding: 3px 9px; margin-bottom: 8px;
+    color: var(--accent); background: var(--accent-soft); border: 1px solid #b8e0da;
+  }
+  .card.vol4 .tag { color: var(--coral); background: var(--coral-soft); border-color: #f3c3b2; }
+  .card h2 { margin: 0 0 4px; font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+  .card p { margin: 0 0 14px; font-size: 13.5px; color: var(--sub); }
+  .btn {
+    display: block; width: 100%; text-align: center; text-decoration: none;
+    font-size: 16px; font-weight: 800; padding: 15px 14px; border-radius: 12px;
+    background: var(--accent); color: #fff;
+  }
+  .btn:active { opacity: 0.85; }
+  .card.vol4 .btn { background: var(--coral); }
+  .btn small { display: block; font-size: 11.5px; font-weight: 600; opacity: 0.9; margin-top: 2px; }
+
+  .tip {
+    font-size: 12.5px; color: var(--sub); background: #fff;
+    border: 1px dashed var(--line); border-radius: 12px;
+    padding: 11px 13px; margin: 0 0 14px;
+  }
+  footer { font-size: 11.5px; color: #8496a1; text-align: center; padding-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">K-Culture Pop · Web Tools</div>
+    <h1>Korea Helper</h1>
+    <p>Free browser tools for your trip to Korea — live FX / KRW rates, local food spots, and K-recipe helper. Works online &amp; offline. No sign-in, no tracking.</p>
+  </header>
+
+  <div class="cards">
+    <section class="card">
+      <span class="tag">Vol. 1–3 Bonus</span>
+      <h2>Korea Helper — 2 Tools</h2>
+      <p>FX / KRW calculator with live rates + K-Food Finder.</p>
+      <a class="btn" href="helper.html">Open Korea Helper<small>helper.html</small></a>
+    </section>
+
+    <section class="card vol4">
+      <span class="tag">Vol. 4 Bonus</span>
+      <h2>Korea Helper — 3-in-1</h2>
+      <p>FX / KRW + K-Food Finder + K-Recipe Helper.</p>
+      <a class="btn" href="vol4.html">Open 3-in-1 Helper<small>vol4.html</small></a>
+    </section>
+  </div>
+
+  <p class="tip">On iPhone Safari: tap <strong>Share → Add to Home Screen</strong> to keep it on your home screen.</p>
+
+  <footer>K-Culture Pop · Live rates update automatically when online.</footer>
+</div>
+</body>
+</html>

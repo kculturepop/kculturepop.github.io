@@ -71,6 +71,26 @@
   }
   .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
+  /* 150+ world currencies dropdown (sits right under the 8 quick tabs) */
+  .more-cur-row { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+  .more-cur-wrap { position: relative; flex: 1 1 auto; min-width: 0; }
+  .more-cur-wrap::after {
+    content: "▾"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    pointer-events: none; font-size: 12px; font-weight: 800; color: var(--accent);
+  }
+  .more-cur {
+    width: 100%; padding: 11px 30px 11px 12px; border-radius: 12px;
+    border: 1.5px solid var(--accent); background: #fff; color: var(--ink);
+    font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    -webkit-appearance: none; appearance: none;
+  }
+  .more-cur:focus { outline: none; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12); }
+  .more-cur-note {
+    flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid #b8e0da; border-radius: 999px;
+    padding: 5px 8px; white-space: nowrap;
+  }
+
   .dir-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
   .dir-btn {
     padding: 10px 8px; border-radius: 12px; border: 1.5px solid var(--line);
@@ -245,7 +265,7 @@
   <header class="app-head">
     <div class="edition">Vol. 1–3 Bonus · Live FX + offline ready</div>
     <h1>Korea Helper</h1>
-    <p>Currency, original local food spots — one link, works online &amp; offline. Live rates auto-update; no sign-in, no tracking.</p>
+    <p>150+ world currencies, original local food spots — one link, works online &amp; offline. Live rates auto-update; no sign-in, no tracking.</p>
   </header>
 
   <nav class="main-tabs" role="tablist" aria-label="Korea Helper tools">
@@ -258,6 +278,15 @@
   <section class="panel active" id="panel-fx" role="tabpanel" aria-label="FX / KRW calculator">
     <section class="card">
       <div class="tabs" id="tabs" role="tablist" aria-label="Choose currency"></div>
+
+      <div class="more-cur-row">
+        <div class="more-cur-wrap">
+          <select id="moreCur" class="more-cur" aria-label="More world currencies (150+)">
+            <option value="">🌍 More Currencies (150+)</option>
+          </select>
+        </div>
+        <span class="more-cur-note" id="moreCurNote">150+</span>
+      </div>
 
       <div class="dir-row">
         <button type="button" class="dir-btn active" id="dirK2F"></button>
@@ -463,6 +492,85 @@
   var SNAPSHOT = {};
   CURS.forEach(function(c) { SNAPSHOT[c.code] = c.krwPerUnit; });
 
+  /* ---------------------------------------------------------
+     🌍 More Currencies (150+): every code in the er-api
+     response is registered automatically. The 8 quick tabs
+     above stay untouched; the 25 major reserve currencies
+     also work offline from the built-in fallback below.
+     --------------------------------------------------------- */
+  var BASE_NAMES = {
+    USD: "US Dollar", JPY: "Japanese Yen", EUR: "Euro", CNY: "Chinese Yuan",
+    GBP: "British Pound", SGD: "Singapore Dollar", THB: "Thai Baht", VND: "Vietnamese Dong"
+  };
+  // code -> [English name, symbol] — major extras get names, every other code is shown as its code
+  var EXTRA_NAMES = {
+    AUD: ["Australian Dollar", "A$"], CAD: ["Canadian Dollar", "C$"], TWD: ["Taiwan Dollar", "NT$"],
+    HKD: ["Hong Kong Dollar", "HK$"], PHP: ["Philippine Peso", "₱"], MYR: ["Malaysian Ringgit", "RM"],
+    IDR: ["Indonesian Rupiah", "Rp"], NZD: ["New Zealand Dollar", "NZ$"], CHF: ["Swiss Franc", "CHF "],
+    SEK: ["Swedish Krona", "kr "], NOK: ["Norwegian Krone", "kr "], DKK: ["Danish Krone", "kr "],
+    INR: ["Indian Rupee", "₹"], MXN: ["Mexican Peso", "MX$"], BRL: ["Brazilian Real", "R$"],
+    AED: ["UAE Dirham", "AED "], SAR: ["Saudi Riyal", "SAR "], TRY: ["Turkish Lira", "₺"],
+    RUB: ["Russian Ruble", "₽"], PLN: ["Polish Zloty", "zł "], ZAR: ["South African Rand", "R"],
+    CZK: ["Czech Koruna", "Kč "], HUF: ["Hungarian Forint", "Ft "], QAR: ["Qatari Riyal", "QAR "],
+    KWD: ["Kuwaiti Dinar", "KWD "]
+  };
+  // Offline reserve snapshot: KRW per 1 unit (open.er-api.com, 25 Dec 2026 09:02 KST)
+  var EXTRA_RESERVE = {
+    AUD: 869.5652, CAD: 930.2326, TWD: 40.3649, HKD: 170.3868, PHP: 20.8169, MYR: 321.2335,
+    IDR: 0.0724, NZD: 718.9073, CHF: 1545.5951, SEK: 127.1294, NOK: 134.1742, DKK: 190.9855,
+    INR: 14.3534, MXN: 67.0961, BRL: 236.3507, AED: 363.3721, SAR: 355.8719, TRY: 25.8886,
+    RUB: 16.2048, PLN: 322.6847, ZAR: 75.1936, CZK: 58.3022, HUF: 3.9038, QAR: 366.7033, KWD: 4291.8455
+  };
+  var ALL_CURS = {};
+  CURS.forEach(function(c) {
+    c.base = true;
+    c.name = BASE_NAMES[c.code] || c.code;
+    c.snapKrwPer1 = c.krwPerUnit / c.unit;
+    ALL_CURS[c.code] = c;
+  });
+
+  function unitForKrw(k) {
+    if (k >= 5) return 1;
+    if (k >= 0.5) return 10;
+    if (k >= 0.05) return 100;
+    if (k >= 0.005) return 1000;
+    return 10000;
+  }
+  function extraPresets(unit) {
+    if (unit === 1) return [10, 50, 100, 500, 1000, 5000];
+    if (unit === 10) return [100, 500, 1000, 5000, 10000, 50000];
+    if (unit === 100) return [1000, 5000, 10000, 50000, 100000, 500000];
+    if (unit === 1000) return [10000, 50000, 100000, 500000, 1000000, 5000000];
+    return [100000, 500000, 1000000, 5000000, 10000000, 50000000];
+  }
+  function makeExtra(code, krwPer1) {
+    var meta = EXTRA_NAMES[code] || [code, code + " "];
+    var unit = unitForKrw(krwPer1);
+    var krwPerUnit = Math.round(krwPer1 * unit * 1000000) / 1000000;
+    var c = ALL_CURS[code];
+    if (!c) {
+      c = {
+        code: code, name: meta[0], sym: meta[1], unit: unit, krwPerUnit: krwPerUnit,
+        dec: (unit > 1 || krwPer1 < 100) ? 0 : 2, fPresets: extraPresets(unit),
+        base: false, label: code + " " + String(meta[1]).trim()
+      };
+      ALL_CURS[code] = c;
+    } else {
+      if (c.unit !== unit) {
+        c.unit = unit;
+        c.dec = (unit > 1 || krwPer1 < 100) ? 0 : 2;
+        c.fPresets = extraPresets(unit);
+      }
+      c.krwPerUnit = krwPerUnit;
+    }
+    if (c.snapKrwPer1 === undefined) c.snapKrwPer1 = krwPer1;
+    return c;
+  }
+  function resetExtraToSnap(c) {
+    if (c.base) { c.krwPerUnit = SNAPSHOT[c.code]; return; }
+    c.krwPerUnit = Math.round(c.snapKrwPer1 * c.unit * 1000000) / 1000000;
+  }
+
   var tabsEl = document.getElementById("tabs");
   var dirK2F = document.getElementById("dirK2F");
   var dirF2K = document.getElementById("dirF2K");
@@ -484,6 +592,8 @@
   var syncBtn = document.getElementById("syncBtn");
   var refreshBtn = document.getElementById("refreshBtn");
   var liveStatus = document.getElementById("liveStatus");
+  var moreCur = document.getElementById("moreCur");
+  var moreCurNote = document.getElementById("moreCurNote");
 
   var selCode = "USD";
   var mode = "K2F"; // K2F = KRW -> Foreign, F2K = Foreign -> KRW
@@ -493,12 +603,26 @@
   var liveState = "snapshot"; // "live" | "snapshot"
   var liveUpdatedUnix = 0;
 
-  function getCur() { return CURS.find(function(c) { return c.code === selCode; }) || CURS[0]; }
+  function getCur() { return ALL_CURS[selCode] || CURS[0]; }
   function saveState() {
     try { localStorage.setItem("kcp_fx_v2", JSON.stringify({ selCode: selCode })); } catch (e) {}
   }
-  function saveLiveCache(krwMap, unix) {
-    try { localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ krwMap: krwMap, updatedUnix: unix })); } catch (e) {}
+  function saveLiveCache(krwMap, unix, krw1Map) {
+    try {
+      localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ krwMap: krwMap, krw1Map: krw1Map || null, updatedUnix: unix }));
+    } catch (e) {}
+  }
+  function applyCacheExtras(cache) {
+    if (!cache || !cache.krw1Map) return;
+    var map = cache.krw1Map;
+    Object.keys(map).forEach(function(code) {
+      if (code === "KRW") return;
+      var k = Number(map[code]);
+      if (!(k > 0) || !isFinite(k)) return;
+      var existing = ALL_CURS[code];
+      if (existing && existing.base) return;
+      makeExtra(code, k);
+    });
   }
   function readLiveCache() {
     try {
@@ -585,26 +709,41 @@
             else map[c.code] = Math.round(v * 10000) / 10000;
           });
           if (!good) throw new Error("rates");
+          var krw1Map = {};
+          Object.keys(data.rates).forEach(function(code) {
+            if (code === "KRW") return;
+            var r = Number(data.rates[code]);
+            if (!(r > 0) || !isFinite(r)) return;
+            var k = 1 / r;
+            krw1Map[code] = Math.round(k * 1000000) / 1000000;
+            if (ALL_CURS[code] && ALL_CURS[code].base) return;
+            makeExtra(code, k);
+          });
           applyRates(map);
           var unix = Number(data.time_last_update_unix) || Math.floor(Date.now() / 1000);
-          saveLiveCache(map, unix);
+          saveLiveCache(map, unix, krw1Map);
           setLiveStatus(unix, false);
           rateNote.textContent = "🟢 Live rates: open.er-api.com · edit your currency's rate above anytime";
           finish();
+          renderCurOptions();
           renderAll(true);
         })
         .catch(function() { fail(); });
     } catch (e) { fail(); }
   }
 
+  // Seed the 25 major reserve currencies so the dropdown works offline too.
+  Object.keys(EXTRA_RESERVE).forEach(function(code) { makeExtra(code, EXTRA_RESERVE[code]); });
+
   // Restore: selected currency, then saved live cache, else built-in snapshot.
   try {
     var saved = JSON.parse(localStorage.getItem("kcp_fx_v2") || "null");
-    if (saved && saved.selCode && CURS.some(function(c) { return c.code === saved.selCode; })) selCode = saved.selCode;
+    if (saved && saved.selCode && ALL_CURS[saved.selCode]) selCode = saved.selCode;
   } catch (e) {}
   var cachedRates = readLiveCache();
   if (cachedRates) {
     applyRates(cachedRates.krwMap);
+    applyCacheExtras(cachedRates);
     setLiveStatus(cachedRates.updatedUnix, true);
     rateNote.textContent = "🟢 Saved live rates on this device · edit your currency's rate above anytime";
   } else {
@@ -647,6 +786,39 @@
       });
       tabsEl.appendChild(b);
     });
+  }
+
+  var EXTRA_ORDER = Object.keys(EXTRA_NAMES);
+  function addCurOption(code) {
+    var c = ALL_CURS[code];
+    var opt = document.createElement("option");
+    opt.value = code;
+    opt.textContent = code + " — " + (EXTRA_NAMES[code] ? c.name : code);
+    moreCur.appendChild(opt);
+  }
+  function renderCurOptions() {
+    if (!moreCur) return;
+    moreCur.innerHTML = "";
+    var ph = document.createElement("option");
+    ph.value = "";
+    ph.textContent = "🌍 More Currencies (150+)";
+    moreCur.appendChild(ph);
+    var seen = {};
+    CURS.forEach(function(c) { seen[c.code] = 1; addCurOption(c.code); });
+    EXTRA_ORDER.forEach(function(code) {
+      if (ALL_CURS[code] && !seen[code]) { seen[code] = 1; addCurOption(code); }
+    });
+    Object.keys(ALL_CURS).sort().forEach(function(code) {
+      if (!seen[code]) addCurOption(code);
+    });
+    syncCurSelect();
+    var total = Object.keys(ALL_CURS).length;
+    if (moreCurNote) moreCurNote.textContent = (total >= 150 ? total + " loaded" : total + " offline");
+  }
+  function syncCurSelect() {
+    if (!moreCur) return;
+    var cur = ALL_CURS[selCode];
+    moreCur.value = (cur && !cur.base) ? selCode : "";
   }
 
   function renderPresets() {
@@ -725,6 +897,7 @@
   function renderAll(updateRateBox) {
     renderTabs();
     renderPresets();
+    syncCurSelect();
     if (updateRateBox) {
       var c = getCur();
       rateUnitLabel.textContent = c.unit + " " + c.code;
@@ -768,14 +941,24 @@
     }
   });
   syncBtn.addEventListener("click", function() {
-    CURS.forEach(function(c) { c.krwPerUnit = SNAPSHOT[c.code]; });
+    Object.keys(ALL_CURS).forEach(function(code) { resetExtraToSnap(ALL_CURS[code]); });
     saveState();
     setSnapshotStatus();
     rateNote.textContent = "⚪ Offline snapshot reset: " + SNAPSHOT_LABEL + " · edit your currency's rate above anytime";
     renderAll(true);
   });
   refreshBtn.addEventListener("click", function() { refreshRates(false); });
+  if (moreCur) {
+    moreCur.addEventListener("change", function() {
+      var code = moreCur.value;
+      if (!code || !ALL_CURS[code]) return;
+      selCode = code;
+      saveState();
+      renderAll(true);
+    });
+  }
 
+  renderCurOptions();
   renderAll(true);
   refreshRates(true);
 })();

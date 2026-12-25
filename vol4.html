@@ -980,7 +980,7 @@
     var c = ALL_CURS[code];
     var opt = document.createElement("option");
     opt.value = code;
-    opt.textContent = code + " — " + (EXTRA_NAMES[code] ? c.name : code);
+    opt.textContent = code + " — " + ((EXTRA_NAMES[code] || c.base) ? c.name : code);
     moreCur.appendChild(opt);
   }
   function renderCurOptions() {

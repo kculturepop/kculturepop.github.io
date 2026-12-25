@@ -210,6 +210,21 @@
   .count-line { font-size: 12px; color: var(--sub); font-weight: 700; margin: 0 2px 10px; }
   .empty { text-align: center; padding: 26px 12px; color: var(--sub); font-size: 13.5px; line-height: 1.5; background: #fff; border: 1px dashed var(--line); border-radius: 18px; }
 
+  /* ---------- Diet filter (Vegan / Halal) ---------- */
+  .diet-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; background: #e7eef0; padding: 5px; border-radius: 16px; }
+  .diet-btn { border: 0; background: transparent; border-radius: 12px; padding: 10px 6px; font-weight: 800; font-size: 13px; color: var(--sub); cursor: pointer; font-family: inherit; }
+  .diet-btn.active { background: #fff; color: var(--accent); box-shadow: 0 1px 4px rgba(16, 32, 43, 0.12); }
+  .diet-btn.active[data-diet="vegan"] { color: #166534; }
+  .diet-btn.active[data-diet="halal"] { color: #1f4fa3; }
+  .diet-note { font-size: 11.5px; color: var(--sub); line-height: 1.45; margin: 0 2px 10px; }
+  .diet-badge { flex: 0 0 auto; border-radius: 10px; padding: 5px 8px; font-size: 11px; font-weight: 800; text-align: center; line-height: 1.3; max-width: 48%; }
+  .diet-badge.vegan { background: #e8f6ee; border: 1px solid #b7e2c6; color: #166534; }
+  .diet-badge.kmf { background: #eef4ff; border: 1px solid #c9dafc; color: #1f4fa3; }
+  .diet-badge.friendly { background: #f0faf8; border: 1px solid #b8e0da; color: #0b4f4a; }
+  .tag.badge-vegan { background: #e8f6ee; border-color: #b7e2c6; color: #166534; }
+  .tag.badge-kmf { background: #eef4ff; border-color: #c9dafc; color: #1f4fa3; }
+  .tag.badge-friendly { background: #f0faf8; border-color: #b8e0da; color: #0b4f4a; }
+
   /* ---------- K-Food Finder cards ---------- */
   .spot {
     background: #fff; border: 1px solid var(--line); border-radius: 20px;
@@ -373,7 +388,7 @@
     <div class="banner info">
       <span class="verified-badge">📅 Data verified: Dec 2026</span>
       <div style="margin-top:8px;">Hours &amp; prices change — <b>tap Map to check today's opening hours before you go.</b><br>
-      14 original single-dish shops (30–70+ yrs) + 1 bonus, Seoul &amp; Busan. English + 한국어, with a one-tap Korean order card and original-vs-copycat check tips.</div>
+      14 original single-dish shops (30–70+ yrs) + 1 bonus, plus <b>8 vegan</b> and <b>8 halal / Muslim-friendly</b> picks (Seoul &amp; Busan). English + 한국어, with a one-tap Korean order card and original-vs-copycat check tips. Tap <b>🌱 Vegan</b> or <b>🌙 Halal</b> below the search bar to filter.</div>
     </div>
 
     <div class="search-wrap">
@@ -381,6 +396,12 @@
       <input id="foodSearch" class="search-input" type="search" inputmode="search" autocomplete="off" placeholder="Search: kimbap · 김밥 · samgyetang · chicken · seoul…" aria-label="Search food spots">
     </div>
 
+    <div class="diet-row" id="foodDiet" role="group" aria-label="Diet filter">
+      <button type="button" class="diet-btn active" data-diet="all" aria-pressed="true">All</button>
+      <button type="button" class="diet-btn" data-diet="vegan" aria-pressed="false">🌱 Vegan</button>
+      <button type="button" class="diet-btn" data-diet="halal" aria-pressed="false">🌙 Halal</button>
+    </div>
+    <div class="diet-note">Badges are not the same: <b>100% Vegan</b> = plant-based kitchen · <b>KMF Halal Certified</b> = Korea Muslim Federation certificate (check its expiry date on site) · <b>Muslim-Friendly</b> = no pork · no alcohol, not third-party certified.</div>
     <div class="chips" id="foodChips" role="group" aria-label="Filter by menu or city"></div>
     <div class="count-line" id="foodCount" aria-live="polite"></div>
     <div id="foodList"></div>
@@ -1169,7 +1190,391 @@
       lineTip: "Street-stall pace — no real queue; drop by in the afternoon. Cash helps.",
       order: "비빔당면 두 개 주세요", orderRoman: "Bibim dangmyeon du gae juseyo", orderEn: "Two cups of bibim glass noodles, please.",
       mapQuery: "원조 비빔당면 남포동"
-    }
+    },
+{
+  "en": "Osegyehyang",
+  "ko": "오세계향",
+  "roman": "Osegyehyang (5th-World Flavour)",
+  "city": "Seoul",
+  "cityKo": "서울",
+  "area": "Jongno-gu · Insadong",
+  "addr": "14-5 Insadong 12-gil, Jongno-gu, Seoul (인사동12길 14-5)",
+  "cat": "vegan",
+  "diet": "vegan",
+  "badge": "100% Vegan (Plant-based)",
+  "badgeKey": "vegan",
+  "evidence": "Visit Seoul (updated Jun 2026): no animal ingredients, no MSG — organic vegan Korean & Chinese-style kitchen since the 1990s. Long-running vegan flagship in Insadong.",
+  "menuEn": "Tofu jjigae, soy 'bulgogi' ssambap, jjajangmyeon, fried kimchi dumplings",
+  "menuKo": "두부찌개 · 불구이쌈밥 · 짜장면 · 김치만두",
+  "price": "₩10,000–16,000 (~$7–12)",
+  "hours": "11:30–16:00 · 17:00–21:00 (LO 20:00) · closed Thu",
+  "tip": "Closed Thursdays and the 16:00–17:00 break. Everything is plant-based — tell staff about soy/nut allergies. 3 min from Anguk Stn Exit 6.",
+  "keywords": "vegan osegyehyang ohsegyehyang insadong temple food korean vegan 비건 채식 인사동",
+  "order": "두부찌개 하나 주세요",
+  "orderRoman": "Dub u jjigae hana juseyo",
+  "orderEn": "One tofu jjigae, please.",
+  "mapQuery": "오세계향 인사동"
+},
+{
+  "en": "Maru Jayeonsik Kimbap",
+  "ko": "마루 자연식 김밥",
+  "roman": "Maru Jayeonsik Gimbap",
+  "city": "Seoul",
+  "cityKo": "서울",
+  "area": "Jongno-gu · Insadong",
+  "addr": "35-4 Insadong-gil, Jongno-gu, Seoul, 1F #105 (인사동길 35-4)",
+  "cat": "vegan",
+  "diet": "vegan",
+  "badge": "100% Vegan (Plant-based)",
+  "badgeKey": "vegan",
+  "evidence": "All-vegan bunsik shop — soy-ham kimbap, tteokbokki, vegan eomuk and hot bar; HappyCow listing updated Dec 21, 2026 (vegan cafe 4.6★, 499 reviews).",
+  "menuEn": "Soy-ham kimbap, yubu (tofu-skin) kimbap, tteokbokki + vegan eomuk, fried dumplings",
+  "menuKo": "콩햄김밥 · 유부김밥 · 떡볶이+비건오뎅 · 튀김만두",
+  "price": "₩4,000–13,000 (~$3–10)",
+  "hours": "Tue–Sat 10:30–15:00 · 17:00–19:30 (closed Sun & Mon — check map)",
+  "tip": "Takeaway counter with only a few outdoor tables (no indoor seating). Opening days differ by listing — check Naver Map before walking over.",
+  "keywords": "vegan kimbap gimbap tteokbokki eomuk bunsik 인사동 비건 김밥 분식",
+  "order": "콩햄김밥 한 줄하고 떡볶이 주세요",
+  "orderRoman": "Kong-haem gimbap han jul-hago tteokbokki juseyo",
+  "orderEn": "One soy-ham kimbap and tteokbokki, please.",
+  "mapQuery": "마루 자연식 김밥 인사동"
+},
+{
+  "en": "PLANT Itaewon",
+  "ko": "플랜트 이태원",
+  "roman": "Plant Cafe Seoul (Itaewon)",
+  "city": "Seoul",
+  "cityKo": "서울",
+  "area": "Yongsan-gu · Itaewon",
+  "addr": "2F, 117 Bogwang-ro, Yongsan-gu, Seoul (보광로 117, 2층)",
+  "cat": "vegan",
+  "diet": "vegan",
+  "badge": "100% Vegan (Plant-based)",
+  "badgeKey": "vegan",
+  "evidence": "Visit Seoul (updated Dec 24, 2026): vegan restaurant & bakery café — bowls, wraps, pasta, burgers and cakes made with plant ingredients only.",
+  "menuEn": "Hummus tempeh salad bowl ₩22,000, mushroom burger ₩13,000, tofu caesar wrap, vegan cakes",
+  "menuKo": "후무스 템페 샐러드볼 · 머시룸버거 · 두부 시저 랩 · 비건 케이크",
+  "price": "₩13,000–22,000 (~$10–17)",
+  "hours": "11:00–22:00 (break 15:00–17:00, LO 21:00) · closed Mon",
+  "tip": "Kitchen & bakery are 100% plant-based, but vegan beer and wine ARE sold — skip if you avoid alcohol. 2 min from Itaewon Stn Exit 4.",
+  "keywords": "vegan plant cafe itaewon brunch burger cake bakery 비건 이태원",
+  "order": "머시룸버거 하나하고 비건 케이크 주세요",
+  "orderRoman": "Mushroom beogeo hana-hago vegan keikeu juseyo",
+  "orderEn": "One mushroom burger and a vegan cake, please.",
+  "mapQuery": "플랜트 이태원 보광로 117"
+},
+{
+  "en": "Vegetus",
+  "ko": "베제투스",
+  "roman": "Vegetus (Haebangchon)",
+  "city": "Seoul",
+  "cityKo": "서울",
+  "area": "Yongsan-gu · Haebangchon",
+  "addr": "59 Sinheung-ro, Yongsan-gu, Seoul (신흥로 59)",
+  "cat": "vegan",
+  "diet": "vegan",
+  "badge": "100% Vegan (Plant-based)",
+  "badgeKey": "vegan",
+  "evidence": "Visit Seoul (updated Oct 31, 2026): 100% vegan burgers and pasta; separate nut-free and gluten-free menu options.",
+  "menuEn": "Vegetus lentil burger, pasta, nut-free & gluten-free options",
+  "menuKo": "베제투스 렌틸콩 버거 · 파스타",
+  "price": "₩13,000–20,000 (~$10–15)",
+  "hours": "12:00–21:30 (break 15:00–17:00, LO 20:45) · closed Tue",
+  "tip": "Lentil patties are nut-based — ask for the nut-free menu if needed; gluten-free options are marked. Hidden up the Haebangchon hill.",
+  "keywords": "vegan vegetus haebangchon burger pasta 비건 해방촌 용산",
+  "order": "베제투스 버거 하나 주세요",
+  "orderRoman": "Vegetus beogeo hana juseyo",
+  "orderEn": "One Vegetus burger, please.",
+  "mapQuery": "베제투스 용산 신흥로 59"
+},
+{
+  "en": "ARP (Around Plants)",
+  "ko": "아르프",
+  "roman": "ARP Busan",
+  "city": "Busan",
+  "cityKo": "부산",
+  "area": "Yeongdo-gu · Huinnyeoul Village",
+  "addr": "35 Taejong-ro 99beon-gil, Yeongdo-gu, Busan (태종로99번길 35)",
+  "cat": "vegan",
+  "diet": "vegan",
+  "badge": "100% Vegan (Plant-based)",
+  "badgeKey": "vegan",
+  "evidence": "Michelin Guide 2026 Bib Gourmand — 100% vegan kitchen (bracken pasta, coconut-oil vegan cheese, house rice wine). Busan's only plant-based Michelin pick.",
+  "menuEn": "Bracken (gosari) pasta, coconut-oil vegan cheese, seasonal plant plates, rice wine",
+  "menuKo": "고사리 파스타 · 비건 치즈 · 제철 요리",
+  "price": "₩25,000+ (Michelin price grade ₩)",
+  "hours": "Mon–Wed 11:30–16:00 · Fri–Sun 11:30–20:00 · closed Thu",
+  "tip": "Small dining room — book via Naver Booking ahead. No subway on Yeongdo: taxi (~10 min) or bus from Nampo Stn. Pair with Huinnyeoul Culture Village.",
+  "keywords": "vegan arp around plants yeongdo michelin bib gourmand bracken pasta 비건 영도",
+  "order": "고사리 파스타 하나 주세요",
+  "orderRoman": "Gosari pasta hana juseyo",
+  "orderEn": "One bracken pasta, please.",
+  "mapQuery": "아르프 영도 태종로99번길 35"
+},
+{
+  "en": "Vegenarang",
+  "ko": "베지나랑",
+  "roman": "Vegenarang (Gwangalli)",
+  "city": "Busan",
+  "cityKo": "부산",
+  "area": "Suyeong-gu · Millak / Gwangalli",
+  "addr": "9F Noble Sky, 9-32 Gwangall-ro 370beon-gil, Suyeong-gu, Busan (광안해변로370번길 9-32)",
+  "cat": "vegan",
+  "diet": "vegan",
+  "badge": "100% Vegan (Plant-based)",
+  "badgeKey": "vegan",
+  "evidence": "Visit Busan: 100% vegan restaurant cooking with daily vegetable stock; temple-style Korean dishes and sea view on the 9th floor.",
+  "menuEn": "Black-rice bean cutlet (흑미콩까스) ₩8,000, avocado rice roll, lotus set, vegan parfait ₩3,000",
+  "menuKo": "흑미콩까스 · 아보카도 롤 · 연꽃 세트 · 비건 파르페",
+  "price": "₩8,000–25,000 (~$6–19)",
+  "hours": "11:30–15:00 · 17:00–21:00 (LO 14:20 / 19:40) · closed 2nd & 4th Mon",
+  "tip": "Some sets require 2+ people and last order is early. 9F of the Noble Sky building — take the lift. 20 min walk from Millak Stn Exit 1.",
+  "keywords": "vegan vegenarang gwangalli millak temple food korean vegan 비건 광안리 민락",
+  "order": "흑미콩까스 하나 주세요",
+  "orderRoman": "Heungmi kong-kkaseu hana juseyo",
+  "orderEn": "One black-rice bean cutlet, please.",
+  "mapQuery": "베지나랑 부산 광안해변로370번길 9-32"
+},
+{
+  "en": "Soban Vegan",
+  "ko": "소반 비건식당",
+  "roman": "Soban Vegan",
+  "city": "Busan",
+  "cityKo": "부산",
+  "area": "Seo-gu · near Gamcheon Village",
+  "addr": "21 Daeyeong-ro 85beon-gil, Seo-gu, Busan (대영로85번길 21)",
+  "cat": "vegan",
+  "diet": "vegan",
+  "badge": "100% Vegan (Plant-based)",
+  "badgeKey": "vegan",
+  "evidence": "All-vegan Korean home-style set meals (banchan + purple rice); owner speaks some English and asks if you are vegan (HappyCow & local reviews 2026).",
+  "menuEn": "Perilla-seed soup set ₩14,000, sundubu jjigae ₩12,000, soy 'bulgogi' ₩15,000 + 6 banchan",
+  "menuKo": "들깨탕 정식 · 순두부찌개 · 콩불고기",
+  "price": "₩12,000–15,000 (~$9–12)",
+  "hours": "11:30–20:00 (LO 19:00) · closed Wed & Sun",
+  "tip": "Only 4 tables — avoid peak lunch. 5 min walk from Dongdaesin Stn Exit 5; 10 min taxi to Gamcheon Culture Village.",
+  "keywords": "vegan soban seogu gamcheon home cooking korean vegan 비건 서구 감천",
+  "order": "순두부찌개 정식 하나 주세요",
+  "orderRoman": "Sundubu jjigae jeongsik hana juseyo",
+  "orderEn": "One sundubu jjigae set meal, please.",
+  "mapQuery": "소반 비건식당 부산 서구"
+},
+{
+  "en": "HOME Bistro",
+  "ko": "홈 비스트로",
+  "roman": "HOME Bistro (Haeundae)",
+  "city": "Busan",
+  "cityKo": "부산",
+  "area": "Haeundae-gu · Dalmaji-gil",
+  "addr": "17-11 Dalmaji-gil 117beon-gil, Haeundae-gu, Busan (달맞이길117번길 17-11)",
+  "cat": "vegan",
+  "diet": "vegan",
+  "badge": "100% Vegan (Plant-based)",
+  "badgeKey": "vegan",
+  "evidence": "Plant-based bistro run by vegan siblings; every dish is plant-based (Korea Times 'Restaurant of the Week'; local reviews 2026).",
+  "menuEn": "Kung Fu Boy (crispy oyster mushrooms) ₩16,000, seaweed pesto pasta, falafel plate ₩20,000, sourdough sandwich",
+  "menuKo": "쿵푸 보이 · 해초 페스토 파스타 · 팔라펠 플레이트",
+  "price": "₩16,000–20,000 (~$12–15)",
+  "hours": "Wed–Fri 15:00–21:00 · Sat–Sun 13:00–22:00 · closed Mon–Tue",
+  "tip": "Kitchen is plant-based, but natural wine is served — skip if you avoid alcohol. On Dalmaji hill: taxi or bus from Jung-dong Stn (2).",
+  "keywords": "vegan home bistro haeundae dalmaji plant based wine 비건 해운대 달맞이",
+  "order": "쿵푸 보이 하나하고 해초 페스토 파스타 주세요",
+  "orderRoman": "Kung Fu Boy hana-hago haecho pesto pasta juseyo",
+  "orderEn": "One Kung Fu Boy and one seaweed pesto pasta, please.",
+  "mapQuery": "홈 비스트로 해운대 달맞이길117번길"
+},
+{
+  "en": "Busanjib KBBQ (Myeongdong)",
+  "ko": "부산집 KBBQ",
+  "roman": "BUSAN JIB bbq",
+  "city": "Seoul",
+  "cityKo": "서울",
+  "area": "Jung-gu · Myeongdong",
+  "addr": "1–2F, 11-8 Myeongdong 8-gil, Jung-gu, Seoul (명동8길 11-8)",
+  "cat": "halal",
+  "diet": "halal",
+  "badge": "KMF Halal Certified",
+  "badgeKey": "kmf",
+  "evidence": "KMF store certificate KMFHC26-659 — issued 2026-04-15, valid to 2027-04-14 (Restaurant scope; KMF Halal Tourism & Services). No alcohol sold; prayer room & wudu next door; Muslim cook (Visit Seoul, Nov 30, 2026).",
+  "menuEn": "Hanwoo & wagyu charcoal BBQ (2+ portions), wagyu galbi-tang ₩19,000, hanwoo doenjang-jjigae ₩14,000",
+  "menuKo": "한우·와규 숯불구이 · 와규갈비탕 · 한우된장찌개 · 비빔국수",
+  "price": "Meals ₩11,000–19,000 · BBQ ₩36,000–78,000 (min. 2 portions)",
+  "hours": "Daily 12:00–22:30 (LO 21:40; restaurant site lists to 00:30 — check map)",
+  "tip": "Ask to see the in-date certificate (renewed yearly). BBQ is 2+ portions; no alcohol is served. Prayer room on 2F of the seafood branch next door.",
+  "keywords": "halal kbbq bbq beef wagyu hanwoo myeongdong kmf certified 부산집 할랄 명동 소고기",
+  "order": "할랄 소고기 숯불구이 두 인분 주세요",
+  "orderRoman": "Halal so-gogi sutbul-gui du inbun juseyo",
+  "orderEn": "Two portions of halal beef BBQ, please.",
+  "mapQuery": "부산집 KBBQ 명동"
+},
+{
+  "en": "Eid Halal Korean Food",
+  "ko": "이드",
+  "roman": "EID",
+  "city": "Seoul",
+  "cityKo": "서울",
+  "area": "Yongsan-gu · Itaewon (Central Mosque)",
+  "addr": "1F, 15 Usadan-ro 10-gil, Yongsan-gu, Seoul (우사단로10길 15)",
+  "cat": "halal",
+  "diet": "halal",
+  "badge": "KMF Halal Certified",
+  "badgeKey": "kmf",
+  "evidence": "Visit Seoul (updated Nov 19, 2026): 'one of the few restaurants officially recognised as a Halal restaurant by the Korea Muslim Federation (KMF)'. Halal Korean set meals; no alcohol; no pork (Halalmap, Nov 2026).",
+  "menuEn": "Bulgogi ₩15,000, Korean fried chicken (닭강정) ₩16,000, bibimbap, samgyetang, jjimdak",
+  "menuKo": "불고기 · 닭강정 · 비빔밥 · 삼계탕 · 찜닭",
+  "price": "₩8,000–16,000 (~$6–12)",
+  "hours": "Daily 12:00–21:00 (some maps show closed Tue — check)",
+  "tip": "KMF certificates are renewed yearly — ask to see the current one. 360 m from Itaewon Stn Exit 3, on the road up to Seoul Central Mosque; busy after Friday prayer.",
+  "keywords": "halal korean food eid itaewon bulgogi bibimbap samgyetang 할랄 한식 이태원",
+  "order": "불고기 하나하고 닭강정 주세요",
+  "orderRoman": "Bulgogi hana-hago dak-gangjeong juseyo",
+  "orderEn": "One bulgogi and one Korean fried chicken, please.",
+  "mapQuery": "이드 할랄 이태원 우사단로10길 15"
+},
+{
+  "en": "Kampungku Restaurant",
+  "ko": "캄풍쿠",
+  "roman": "Kampungku (My Hometown)",
+  "city": "Seoul",
+  "cityKo": "서울",
+  "area": "Jung-gu · Myeongdong / Namsan-dong",
+  "addr": "1–2F, 25 Toegye-ro 20-gil, Jung-gu, Seoul (퇴계로20길 25)",
+  "cat": "halal",
+  "diet": "halal",
+  "badge": "Muslim-Friendly (No Pork · No Alcohol)",
+  "badgeKey": "friendly",
+  "evidence": "Visit Seoul (updated Dec 17, 2026): Muslim-owned Malaysian halal kitchen with an in-store prayer room. Halalmap (Nov 2026): whole menu halal, no pork, no alcohol. Often listed as KMF-certified — ask to see the certificate.",
+  "menuEn": "Nasi lemak ₩9,000, ayam rendang, nasi goreng kampungku, satay, halal Korean dishes",
+  "menuKo": "나시르막 · 아얌렌당 · 나시고랭 캄풍쿠 · 사테이",
+  "price": "₩9,000–16,000 (~$7–12)",
+  "hours": "Daily 11:00–22:00 (some listings 11:00–21:00)",
+  "tip": "Prayer room on 3F (open to diners). 2 min from Myeongdong Stn Exit 2 — the most convenient halal stop while shopping in Myeongdong.",
+  "keywords": "halal malaysian nasi lemak nasi goreng kampungku myeongdong 할랄 말레이시아 명동",
+  "order": "나시르막 하나하고 나시고랭 주세요",
+  "orderRoman": "Nasi lemak hana-hago nasi goreng juseyo",
+  "orderEn": "One nasi lemak and one nasi goreng, please.",
+  "mapQuery": "캄풍쿠 명동 퇴계로20길 25"
+},
+{
+  "en": "Mani's Kitchen",
+  "ko": "마니스키친",
+  "roman": "Mani's Kitchen",
+  "city": "Seoul",
+  "cityKo": "서울",
+  "area": "Yongsan-gu · Itaewon (Central Mosque)",
+  "addr": "36 Usadan-ro 10-gil, Yongsan-gu, Seoul (우사단로10길 36)",
+  "cat": "halal",
+  "diet": "halal",
+  "badge": "Muslim-Friendly (No Pork · No Alcohol)",
+  "badgeKey": "friendly",
+  "evidence": "Visit Seoul (updated Sep 11, 2026): halal Korean street snacks (tteokbokki, kimbap, eomuk, halal-sausage hot dogs); no alcohol sold; Muslim cook on site. No third-party certificate found.",
+  "menuEn": "Halal tteokbokki, kimbap, fish-cake soup (eomuk), halal sausage hot dog",
+  "menuKo": "떡볶이 · 김밥 · 어묵 · 할랄 핫도그",
+  "price": "₩4,000–10,000 (~$3–8)",
+  "hours": "Mon–Sat 11:00–21:00 · Sun 11:00–20:30 (closed Seollal & Chuseok)",
+  "tip": "30 m from Seoul Central Mosque gate — the easiest halal tteokbokki for K-drama food fans. Very crowded after Friday prayer.",
+  "keywords": "halal tteokbokki kimbap eomuk hot dog snack itaewon 마니스키친 할랄 분식 이태원",
+  "order": "떡볶이 하나하고 김밥 한 줄 주세요",
+  "orderRoman": "Tteokbokki hana-hago gimbap han jul juseyo",
+  "orderEn": "One tteokbokki and one kimbap roll, please.",
+  "mapQuery": "마니스키친 이태원 우사단로10길 36"
+},
+{
+  "en": "Petra",
+  "ko": "페트라",
+  "roman": "PETRA (Jordanian)",
+  "city": "Seoul",
+  "cityKo": "서울",
+  "area": "Yongsan-gu · Noksapyeong / Itaewon",
+  "addr": "2F, 33 Noksapyeong-daero 40-gil, Yongsan-gu, Seoul (녹사평대로40길 33)",
+  "cat": "halal",
+  "diet": "halal",
+  "badge": "Muslim-Friendly (No Pork · No Alcohol)",
+  "badgeKey": "friendly",
+  "evidence": "Visit Seoul (updated Nov 19, 2026): Jordanian/Syrian kitchen, 'does not sell alcohol'; declares halal-slaughtered meat (HaniSeoul, Nov 2026). Not KMF-certified — Muslim-friendly. Good falafel/hummus vegetarian options.",
+  "menuEn": "Lamb mandi ₩25,000–30,000, mixed kebab, mansaf, hummus ₩12,000, falafel ₩8,000–14,000, tabbouleh",
+  "menuKo": "만디 · 케밥 믹스 · 만사프 · 후무스 · 팔라펠 · 타볼리",
+  "price": "₩10,000–30,000 (~$8–23)",
+  "hours": "Daily 11:30–21:00 (some listings to 22:00)",
+  "tip": "Muslim-friendly, not KMF-certified — ask about meat sourcing if strict. 2F of a hill-side building, 3 min from Noksapyeong Stn Exit 1 (use the footbridge).",
+  "keywords": "halal jordanian arab middle eastern hummus falafel kebab mandi petra itaewon 할랄 중동 요르단",
+  "order": "팔라펠하고 후무스 주세요",
+  "orderRoman": "Falafel-hago hummus juseyo",
+  "orderEn": "One falafel and one hummus, please.",
+  "mapQuery": "페트라 이태원 녹사평대로40길 33"
+},
+{
+  "en": "Cappadocia",
+  "ko": "카파도키아",
+  "roman": "Cappadocia Turkish Restaurant",
+  "city": "Busan",
+  "cityKo": "부산",
+  "area": "Geumjeong-gu · Namsan-dong (Busan Al-Fatah Mosque)",
+  "addr": "123-9 Geumdan-ro, Geumjeong-gu, Busan (금단로 123-9)",
+  "cat": "halal",
+  "diet": "halal",
+  "badge": "Muslim-Friendly (No Pork · No Alcohol)",
+  "badgeKey": "friendly",
+  "evidence": "Muslim-owned Turkish kitchen using halal meat, right beside Busan Al-Fatah Mosque (opened 2006). Visit Busan lists halal ingredients; Halalmap: whole menu halal, no alcohol. Self-certified — no current third-party certificate found.",
+  "menuEn": "Chicken & shish kebab, lamb dishes, cheese pide, sutlac, Turkish tea",
+  "menuKo": "치킨 케밥 · 시시 케밥 · 양고기 요리 · 치즈 피데",
+  "price": "₩13,000–30,000 (lunch set ₩15,000–16,000)",
+  "hours": "11:30–21:30 (LO 20:30) · closed Tue",
+  "tip": "Self-certified, not a KMF-certified shop — ask staff about meat sourcing if strict. Free parking at the mosque lot; Dusil Stn Exit 8, 6 min walk.",
+  "keywords": "halal turkish kebab cappadocia busan mosque geumjeong 카파도키아 할랄 케밥 부산",
+  "order": "치킨 케밥 하나 주세요",
+  "orderRoman": "Chicken kebab hana juseyo",
+  "orderEn": "One chicken kebab, please.",
+  "mapQuery": "카파도키아 부산 금정구 금단로 123-9"
+},
+{
+  "en": "Cherry Garden Halal Restaurant (Haeundae)",
+  "ko": "체리가든 해운대",
+  "roman": "Cherry Garden Chicken · Haeundae",
+  "city": "Busan",
+  "cityKo": "부산",
+  "area": "Haeundae-gu · Haeundae Beach",
+  "addr": "2F (203), Crystal Beach Officetel, 291 Haeundaehaebyeon-ro, Haeundae-gu, Busan (해운대해변로 291)",
+  "cat": "halal",
+  "diet": "halal",
+  "badge": "Muslim-Friendly (No Pork · No Alcohol)",
+  "badgeKey": "friendly",
+  "evidence": "Opened 2026-11-15. Halal-certified chicken & sauces, no alcohol, prayer room + wudu, English menu (Halalmap verified Nov 20, 2026; travel press Dec 19, 2026). Self-certified — not third-party certified.",
+  "menuEn": "Mung-bean samgyetang ₩15,000, chicken bulgogi ₩15,000, chicken gukbap, seaweed rice soup",
+  "menuKo": "녹두삼계탕 · 치킨불고기 · 치킨국밥 · 미역국밥",
+  "price": "₩10,000–15,000 (~$8–11)",
+  "hours": "Daily 10:00–22:00",
+  "tip": "2 min walk from Haeundae Beach. Halal-ingredient Korean food — self-certified, so confirm current certificate status with staff if strict.",
+  "keywords": "halal korean samgyetang chicken bulgogi haeundae cherry garden 체리가든 할랄 삼계탕 해운대",
+  "order": "녹두삼계탕 하나 주세요",
+  "orderRoman": "Nokdu samgyetang hana juseyo",
+  "orderEn": "One mung-bean samgyetang, please.",
+  "mapQuery": "체리가든 해운대 해운대해변로 291"
+},
+{
+  "en": "Samarkand (Halal)",
+  "ko": "사마르칸트",
+  "roman": "Samarkand Uzbek Restaurant",
+  "city": "Busan",
+  "cityKo": "부산",
+  "area": "Dong-gu · Choryang / China Town (Busan Station)",
+  "addr": "37 Daeyeong-ro 243beon-gil, Dong-gu, Busan (대영로243번길 37)",
+  "cat": "halal",
+  "diet": "halal",
+  "badge": "Muslim-Friendly (No Pork · No Alcohol)",
+  "badgeKey": "friendly",
+  "evidence": "Muslim-owned Uzbek restaurant; whole menu halal, separate kitchen, no pork and no alcohol sold (Halalmap, verified 2026; on-site halal grocery). Not officially certified.",
+  "menuEn": "Beef plov ₩12,000, lagman noodles ₩12,000, lamb skewers / shashlik, samsa ₩4,000, shurbo soup",
+  "menuKo": "소고기 플로프 · 라그만 · 양꼬치 · 삼사 · 수르보",
+  "price": "₩4,000–21,000 (~$3–16)",
+  "hours": "Daily 11:00–23:00",
+  "tip": "Kiosk ordering (Korean/English). 3 min from Busan Station Exit 1 — handy on arrival day. No alcohol served; a halal grocery shop is attached.",
+  "keywords": "halal uzbek plov lagman samsa shashlik busan station china town 사마르칸트 할랄 우즈벡",
+  "order": "플로프 하나하고 라그만 주세요",
+  "orderRoman": "Plov hana-hago lagman juseyo",
+  "orderEn": "One plov and one lagman, please.",
+  "mapQuery": "사마르칸트 부산 동구 대영로243번길 37"
+}
   ];
 
   var CHIPS = [
@@ -1183,26 +1588,93 @@
     { key: "city:Busan", label: "Busan" }
   ];
 
-  var state = { chip: "all", q: "" };
+  var state = { chip: "all", q: "", diet: "all" };
   var searchEl = document.getElementById("foodSearch");
   var chipsEl = document.getElementById("foodChips");
   var listEl = document.getElementById("foodList");
   var countEl = document.getElementById("foodCount");
+  var dietEl = document.getElementById("foodDiet");
 
   function yearsBadge(f) {
     var yrs = 2026 - f.since;
     return (f.approx ? "Since ~" + f.since : "Since " + f.since) + " · " + (f.approx ? "~" : "") + yrs + " yrs";
   }
   function haystack(f) {
+    if (f.diet) {
+      return [f.en, f.ko, f.roman, f.city, f.cityKo, f.area, f.addr, f.menuEn, f.menuKo, f.cat,
+        f.keywords, f.order, f.orderEn, f.badge, f.evidence, f.price, f.tip]
+        .join(" ").toLowerCase();
+    }
     return [f.en, f.ko, f.roman, f.city, f.cityKo, f.area, f.addr, f.menuEn, f.menuKo, f.cat, CAT_LABEL[f.cat],
       f.keywords, f.order, f.orderEn, f.orderEn.replace(/ /g, ""), String(f.since), f.allergens, f.meat.join(" "), f.pork]
       .join(" ").toLowerCase();
+  }
+  function matchDiet(f, key) {
+    if (!key || key === "all") return true;
+    return f.diet === key;
   }
   function matchChip(f, key) {
     if (key === "all") return true;
     if (key.indexOf("cat:") === 0) return f.cat === key.slice(4);
     if (key.indexOf("city:") === 0) return f.city === key.slice(5);
     return true;
+  }
+  var DIET_LABEL = { vegan: "🌱 Vegan", halal: "🌙 Halal" };
+  function dietCardHTML(f) {
+    var links = mapsLinks(f);
+    var badgeCls = f.badgeKey;
+    var tags = [];
+    tags.push('<span class="tag city-' + f.city.toLowerCase() + '">📍 ' + esc(f.city) + ' · ' + esc(f.area) + '</span>');
+    tags.push('<span class="tag badge-' + esc(badgeCls) + '">' + esc(f.badge) + '</span>');
+    tags.push('<span class="tag">' + (f.diet === "vegan" ? "🌱 Plant-based" : "🌙 Halal / Muslim-friendly") + '</span>');
+    return '' +
+      '<article class="spot" data-cat="' + esc(f.cat) + '" data-city="' + esc(f.city) + '" data-diet="' + esc(f.diet) + '">' +
+        '<div class="spot-top">' +
+          '<div>' +
+            '<div class="spot-name">' + esc(f.en) + '</div>' +
+            '<div class="spot-ko">' + esc(f.ko) + ' · ' + esc(f.roman) + '</div>' +
+          '</div>' +
+          '<div class="diet-badge ' + esc(badgeCls) + '">' + esc(f.badge) + '</div>' +
+        '</div>' +
+        '<div class="tag-row">' + tags.join("") + '</div>' +
+        '<div class="menu-line"><b>🍽️ Signature:</b> ' + esc(f.menuEn) + ' <span style="color:var(--sub);font-weight:700;">(' + esc(f.menuKo) + ')</span></div>' +
+        '<div class="loc-line">💰 ' + esc(f.price) + '</div>' +
+        '<div class="loc-line">⏰ ' + esc(f.hours) + '</div>' +
+        '<div class="loc-line">📍 ' + esc(f.addr) + '</div>' +
+        '<div class="kv">' +
+          '<div><b>🔎 Why this badge:</b> ' + esc(f.evidence) + '</div>' +
+          '<div><b>⚠️ Know before you go:</b> ' + esc(f.tip) + '</div>' +
+        '</div>' +
+        '<div class="order-box">' +
+          '<div class="order-row">' +
+            '<div><div class="order-ko">' + esc(f.order) + '</div>' +
+            '<div class="order-rom">' + esc(f.orderRoman) + '</div>' +
+            '<div class="order-en">' + esc(f.orderEn) + '</div></div>' +
+            '<button type="button" class="copy-btn" data-copy="' + esc(f.order) + '" aria-label="Copy Korean order phrase for ' + esc(f.en) + '">📋 Copy KR</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="map-row">' +
+          '<a class="map-btn naver" href="' + links.naver + '" target="_blank" rel="noopener">🟢 Naver Map</a>' +
+          '<a class="map-btn google" href="' + links.google + '" target="_blank" rel="noopener">🔵 Google Maps</a>' +
+        '</div>' +
+      '</article>';
+  }
+  function setDiet(key) {
+    state.diet = key;
+    if (dietEl) {
+      Array.prototype.forEach.call(dietEl.querySelectorAll(".diet-btn"), function(b) {
+        var on = b.getAttribute("data-diet") === key;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    renderList();
+  }
+  if (dietEl) {
+    dietEl.addEventListener("click", function(ev) {
+      var b = ev.target.closest ? ev.target.closest(".diet-btn") : null;
+      if (b) setDiet(b.getAttribute("data-diet"));
+    });
   }
   function matchQuery(f, q) {
     if (!q) return true;
@@ -1280,14 +1752,15 @@
   }
 
   function renderList() {
-    var shown = FOOD.filter(function(f) { return matchChip(f, state.chip) && matchQuery(f, state.q); });
+    var shown = FOOD.filter(function(f) { return matchChip(f, state.chip) && matchQuery(f, state.q) && matchDiet(f, state.diet); });
     countEl.textContent = "Showing " + shown.length + " of " + FOOD.length + " spots" +
-      (state.q ? ' for "' + state.q + '"' : "") + (state.chip !== "all" ? " · filter: " + chipLabel(state.chip) : "");
+      (state.q ? ' for "' + state.q + '"' : "") + (state.chip !== "all" ? " · filter: " + chipLabel(state.chip) : "") +
+      (state.diet !== "all" ? " · " + (DIET_LABEL[state.diet] || state.diet) : "") + " · " + (state.diet === "vegan" ? "only vegan spots" : (state.diet === "halal" ? "only halal / Muslim-friendly spots" : "all spots"));
     if (!shown.length) {
-      listEl.innerHTML = '<div class="empty">No match 😕<br>Try "kimbap", "김밥", "samgyetang", "chicken", "seoul" or tap <b>All</b>.</div>';
+      listEl.innerHTML = '<div class="empty">No match 😕<br>Try "kimbap", "김밥", "samgyetang", "chicken", "seoul" — or tap <b>All</b>.</div>';
       return;
     }
-    listEl.innerHTML = shown.map(cardHTML).join("");
+    listEl.innerHTML = shown.map(function(f) { return f.diet ? dietCardHTML(f) : cardHTML(f); }).join("");
   }
   function chipLabel(key) {
     var c = CHIPS.find(function(x) { return x.key === key; });
